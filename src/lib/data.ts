@@ -141,3 +141,49 @@ export async function getModuleOptions() {
     },
   });
 }
+
+/** Questões feitas e acertos por módulo, para o usuário. */
+export async function getQuestionStatsByModule(userId: string) {
+  const rows = await db.questionLog.groupBy({
+    by: ["moduleId"],
+    where: { userId },
+    _sum: { total: true, correct: true },
+  });
+  return new Map(rows.map((r) => [r.moduleId, { total: r._sum.total ?? 0, correct: r._sum.correct ?? 0 }]));
+}
+
+/** Tudo da página de um módulo: conteúdo, tópicos marcados, questões e anotações do usuário. */
+export async function getModuleDetail(slug: string, userId: string) {
+  const mod = await db.module.findUnique({
+    where: { slug },
+    include: {
+      sections: { orderBy: { order: "asc" } },
+      topics: {
+        where: { archived: false },
+        orderBy: { order: "asc" },
+        include: { progress: { where: { userId }, select: { checkedAt: true } } },
+      },
+    },
+  });
+  if (!mod) return null;
+  const [logs, notes, openErrors, agg] = await Promise.all([
+    db.questionLog.findMany({
+      where: { userId, moduleId: mod.id },
+      orderBy: [{ date: "desc" }, { createdAt: "desc" }],
+      take: 50,
+      include: { topic: { select: { text: true } }, _count: { select: { errors: true } } },
+    }),
+    db.note.findMany({
+      where: { userId, moduleId: mod.id },
+      orderBy: { updatedAt: "desc" },
+      include: { topic: { select: { text: true } } },
+    }),
+    db.errorEntry.count({ where: { userId, moduleId: mod.id, reviewCount: 0 } }),
+    db.questionLog.aggregate({ where: { userId, moduleId: mod.id }, _sum: { total: true, correct: true } }),
+  ]);
+  const topics = mod.topics.map(({ progress, ...t }) => ({ ...t, checked: progress.length > 0 }));
+  const totals = { total: agg._sum.total ?? 0, correct: agg._sum.correct ?? 0 };
+  return { ...mod, topics, logs, notes, openErrors, totals };
+}
+
+export type ModuleDetail = NonNullable<Awaited<ReturnType<typeof getModuleDetail>>>;
