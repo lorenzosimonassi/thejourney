@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildPlan, PLAN_END, PLAN_START } from "./plan-data";
+import { buildPlan, journeyPosition, PLAN_END, PLAN_START } from "./plan-data";
 import { addDays } from "@/lib/rules";
 
 const plan = buildPlan();
@@ -40,5 +40,25 @@ describe("buildPlan", () => {
   it("todo módulo citado existe", () => {
     const codes = new Set(["E01","E02","E03","E04","E05","E06","E07","E08","E09","E10","G1","G2","G3","G4"]);
     for (const b of plan) if (b.moduleCode) expect(codes.has(b.moduleCode)).toBe(true);
+  });
+});
+
+
+describe("journeyPosition", () => {
+  it("primeiro dia = semana 0, segunda", () => {
+    expect(journeyPosition("2026-12-14")).toMatchObject({ week: 0, dayOfWeek: 0 });
+  });
+  it("domingo da S1 ainda é semana 0", () => {
+    expect(journeyPosition("2026-12-20")).toMatchObject({ week: 0, dayOfWeek: 6 });
+  });
+  it("dia da prova = semana 9", () => {
+    expect(journeyPosition("2027-02-21").week).toBe(9);
+  });
+  it("antes e depois", () => {
+    expect(journeyPosition("2026-12-01").week).toBe(-1);
+    expect(journeyPosition("2027-03-01").week).toBe(10);
+  });
+  it("semanas com simulado: S1, S5, S7, S8, S9, S10", () => {
+    expect(journeyPosition("2026-12-14").simuladoWeeks).toEqual([0, 4, 6, 7, 8, 9]);
   });
 });

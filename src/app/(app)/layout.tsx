@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { requireUser } from "@/lib/session";
@@ -7,15 +8,15 @@ import { LevelWatcher } from "@/components/level-watcher";
 import { LogQuestionsDialog } from "@/components/log-questions-dialog";
 import { UserMenu } from "@/components/user-menu";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 
-export default async function AppLayout({ children }: LayoutProps<"/">) {
-  const user = await requireUser();
-  const [stats, modules] = await Promise.all([getStats(user.id), getModuleOptions()]);
-  const { level } = stats;
-
+export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <>
-      <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-[8px] focus:bg-white focus:px-4 focus:py-2">
+      <a
+        href="#conteudo"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-[8px] focus:bg-white focus:px-4 focus:py-2"
+      >
         Pular para o conteúdo
       </a>
       <header className="sticky top-0 z-40 border-b border-hairline bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
@@ -26,23 +27,9 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
           </Link>
           <DesktopNav />
           <div className="ml-auto flex items-center gap-3">
-            <Link
-              href="/"
-              className="hidden items-center gap-2 rounded-full border border-hairline px-3 py-1 text-sm sm:flex"
-              title={`${level.xp} XP · faltam ${level.toNext} XP para o nível ${level.level + 1}`}
-            >
-              <span className="font-semibold text-navy">Nível {level.level}</span>
-              <span className="tabular-nums text-muted-foreground">{level.xp} XP</span>
-            </Link>
-            <LogQuestionsDialog
-              modules={modules}
-              trigger={
-                <Button>
-                  <Plus /> <span className="hidden sm:inline">Registrar questões</span><span className="sm:hidden">Questões</span>
-                </Button>
-              }
-            />
-            <UserMenu name={user.name} image={user.image} />
+            <Suspense fallback={<HeaderUserSkeleton />}>
+              <HeaderUser />
+            </Suspense>
           </div>
         </div>
       </header>
@@ -50,7 +37,46 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
         {children}
       </main>
       <MobileNav />
+    </>
+  );
+}
+
+/** Parte do cabeçalho que depende do usuário: nível, registrar questões e conta. */
+async function HeaderUser() {
+  const user = await requireUser();
+  const [stats, modules] = await Promise.all([getStats(user.id), getModuleOptions()]);
+  const { level } = stats;
+  return (
+    <>
+      <span
+        className="hidden items-center gap-2 rounded-full border border-hairline px-3 py-1 text-sm sm:flex"
+        title={`Faltam ${level.toNext} XP para o nível ${level.level + 1}`}
+      >
+        <span className="font-semibold text-navy">Nível {level.level}</span>
+        <span className="tabular-nums text-muted-foreground">{level.xp} XP</span>
+      </span>
+      <LogQuestionsDialog
+        modules={modules}
+        trigger={
+          <Button>
+            <Plus />
+            <span className="hidden sm:inline">Registrar questões</span>
+            <span className="sm:hidden">Questões</span>
+          </Button>
+        }
+      />
+      <UserMenu name={user.name} image={user.image} />
       <LevelWatcher userId={user.id} level={level.level} />
+    </>
+  );
+}
+
+function HeaderUserSkeleton() {
+  return (
+    <>
+      <Skeleton className="hidden h-8 w-32 rounded-full sm:block" />
+      <Skeleton className="h-9 w-24 rounded-[8px] sm:w-44" />
+      <Skeleton className="size-9 rounded-full" />
     </>
   );
 }

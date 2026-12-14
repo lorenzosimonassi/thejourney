@@ -231,3 +231,17 @@ export function buildPlan(): PlanItem[] {
 
 export const PLAN_START = "2026-12-14";
 export const PLAN_END = "2027-02-21";
+
+export const PLAN_WEEKS = 10;
+
+/** Onde o dia está na jornada de 10 semanas (week = 0..9; -1 antes do início; 10 depois da prova). */
+export function journeyPosition(today: string) {
+  const elapsed = Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${PLAN_START}T00:00:00Z`)) / 86_400_000);
+  const week = elapsed < 0 ? -1 : Math.min(PLAN_WEEKS, Math.floor(elapsed / 7));
+  const dayOfWeek = elapsed < 0 ? 0 : elapsed % 7; // 0 = segunda
+  const simuladoWeeks = [...new Set(buildPlan().filter((b) => b.kind === "SIMULADO").map((b) => {
+    const d = Math.round((Date.parse(`${b.date}T00:00:00Z`) - Date.parse(`${PLAN_START}T00:00:00Z`)) / 86_400_000);
+    return Math.floor(d / 7);
+  }))];
+  return { week, dayOfWeek, simuladoWeeks };
+}
