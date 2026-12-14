@@ -1,0 +1,298 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────── Auth (Better Auth) ─────────────
+
+model User {
+  id            String    @id
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  githubLogin   String?   @unique
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  sessions      Session[]
+  accounts      Account[]
+
+  topicProgress  TopicProgress[]
+  questionLogs   QuestionLog[]
+  errorEntries   ErrorEntry[]
+  mockExams      MockExam[]
+  userPlanBlocks UserPlanBlock[]
+  notes          Note[]
+  tasks          Task[]
+  goals          Goal[]
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+// ───────────── Conteúdo (importado do repositório) ─────────────
+
+enum Block {
+  ESPECIFICOS
+  GERAIS
+}
+
+model Module {
+  id            String   @id @default(cuid())
+  code          String   @unique // E01..E10, G1..G4
+  slug          String   @unique // e03-banco-de-dados
+  name          String
+  block         Block
+  weight        Int // 2 específicos, 1 gerais
+  priority      String
+  examQuestions Int?
+  order         Int
+  guideMd       String
+  summaryMd     String
+  updatedAt     DateTime @updatedAt
+
+  sections     TopicSection[]
+  topics       Topic[]
+  questionLogs QuestionLog[]
+  errorEntries ErrorEntry[]
+  planBlocks   PlanBlock[]
+  notes        Note[]
+  goals        Goal[]
+}
+
+model TopicSection {
+  id       String  @id @default(cuid())
+  moduleId String
+  module   Module  @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  title    String
+  order    Int
+  topics   Topic[]
+
+  @@unique([moduleId, title])
+}
+
+model Topic {
+  id        String        @id @default(cuid())
+  key       String        @unique
+  moduleId  String
+  module    Module        @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  sectionId String?
+  section   TopicSection? @relation(fields: [sectionId], references: [id], onDelete: SetNull)
+  parentId  String?
+  parent    Topic?        @relation("TopicChildren", fields: [parentId], references: [id], onDelete: SetNull)
+  children  Topic[]       @relation("TopicChildren")
+  text      String // markdown inline
+  order     Int
+  archived  Boolean       @default(false)
+
+  progress     TopicProgress[]
+  questionLogs QuestionLog[]
+  notes        Note[]
+
+  @@index([moduleId])
+}
+
+model TopicProgress {
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topicId   String
+  topic     Topic    @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  checkedAt DateTime @default(now())
+
+  @@id([userId, topicId])
+}
+
+// ───────────── Questões, erros, simulados ─────────────
+
+model QuestionLog {
+  id        String       @id @default(cuid())
+  userId    String
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  moduleId  String
+  module    Module       @relation(fields: [moduleId], references: [id])
+  topicId   String?
+  topic     Topic?       @relation(fields: [topicId], references: [id], onDelete: SetNull)
+  date      DateTime     @db.Date
+  total     Int
+  correct   Int
+  source    String?
+  createdAt DateTime     @default(now())
+  errors    ErrorEntry[]
+
+  @@index([userId, date])
+}
+
+model ErrorEntry {
+  id             String       @id @default(cuid())
+  userId         String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  questionLogId  String?
+  questionLog    QuestionLog? @relation(fields: [questionLogId], references: [id], onDelete: SetNull)
+  moduleId       String
+  module         Module       @relation(fields: [moduleId], references: [id])
+  subject        String
+  rule           String
+  reviewCount    Int          @default(0)
+  lastReviewedAt DateTime?
+  createdAt      DateTime     @default(now())
+
+  @@index([userId])
+}
+
+model MockExam {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date            DateTime @db.Date
+  name            String
+  generalCorrect  Int
+  specificCorrect Int
+  durationMin     Int?
+  weakPoint       String?
+  createdAt       DateTime @default(now())
+
+  @@index([userId])
+}
+
+// ───────────── Planner ─────────────
+
+enum PlanBlockKind {
+  PRINCIPAL
+  SECUNDARIO
+  GERAIS
+  REVISAO
+  QUESTOES
+  SIMULADO
+  FOLGA
+  MARCO
+}
+
+model PlanBlock {
+  id       String          @id
+  date     DateTime        @db.Date
+  order    Int
+  title    String
+  detail   String?
+  kind     PlanBlockKind
+  moduleId String?
+  module   Module?         @relation(fields: [moduleId], references: [id], onDelete: SetNull)
+  users    UserPlanBlock[]
+
+  @@index([date])
+}
+
+model UserPlanBlock {
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  planBlockId String
+  planBlock   PlanBlock @relation(fields: [planBlockId], references: [id], onDelete: Cascade)
+  doneAt      DateTime?
+  movedToDate DateTime? @db.Date
+
+  @@id([userId, planBlockId])
+}
+
+// ───────────── Mundinho ─────────────
+
+model Note {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  bodyMd    String   @default("")
+  moduleId  String?
+  module    Module?  @relation(fields: [moduleId], references: [id], onDelete: SetNull)
+  topicId   String?
+  topic     Topic?   @relation(fields: [topicId], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model Task {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  text      String
+  dueDate   DateTime? @db.Date
+  doneAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, dueDate])
+}
+
+enum GoalKind {
+  QUESTIONS // N questões registradas
+  TOPICS // N tópicos marcados (geral ou módulo)
+  MOCK_SCORE // nota >= X (x100) em algum simulado
+  REVIEWS // N revisões de erros
+  MANUAL
+}
+
+model Goal {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title       String
+  kind        GoalKind
+  target      Int
+  deadline    DateTime? @db.Date
+  moduleId    String?
+  module      Module?   @relation(fields: [moduleId], references: [id], onDelete: SetNull)
+  manualValue Int       @default(0)
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([userId])
+}

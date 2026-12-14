@@ -1,0 +1,117 @@
+/**
+ * Importa o conteúdo do repositório de estudos (submódulo em ./content) para o banco.
+ * Uso: npm run import            (usa DATABASE_URL do .env)
+ *      npm run import -- ../outro (caminho alternativo do repositório)
+ * Faz upsert por chave estável; tópicos que sumiram são arquivados, nunca apagados.
+ */
+import "dotenv/config";
+import { readdirSync, readFileSync, existsSync } from "node:fs";
+import path from "node:path";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaClient } from "../src/generated/prisma/client";
+import { parseModule, type BlockKind, type ParsedModule } from "../src/lib/content/parse";
+
+const root = path.resolve(process.argv[2] ?? "content");
+const BLOCKS: { dir: string; block: BlockKind }[] = [
+  { dir: "01_Conhecimentos_Especificos_Peso2", block: "ESPECIFICOS" },
+  { dir: "02_Conhecimentos_Gerais_Peso1", block: "GERAIS" },
+];
+
+function readModules(): ParsedModule[] {
+  const out: ParsedModule[] = [];
+  let order = 0;
+  for (const { dir, block } of BLOCKS) {
+    const base = path.join(root, dir);
+    if (!existsSync(base)) throw new Error(`Pasta não encontrada: ${base}. Rode "git submodule update --init".`);
+    for (const folder of readdirSync(base).filter((f) => /^\d\d_/.test(f)).sort()) {
+      const guide = readFileSync(path.join(base, folder, "GUIA_DE_ESTUDOS.md"), "utf8");
+      const summaryPath = path.join(base, folder, "RESUMOS_E_ANOTACOES.md");
+      const summary = existsSync(summaryPath) ? readFileSync(summaryPath, "utf8") : "";
+      out.push(parseModule({ block, folder, order: order++, guide, summary }));
+    }
+  }
+  return out;
+}
+
+async function main() {
+  const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
+  const modules = readModules();
+  const report = { created: 0, updated: 0, archived: 0, restored: 0, archivedList: [] as string[] };
+
+  for (const m of modules) {
+    const mod = await db.module.upsert({
+      where: { code: m.code },
+      create: {
+        code: m.code, slug: m.slug, name: m.name, block: m.block, weight: m.weight,
+        priority: m.priority, examQuestions: m.examQuestions, order: m.order,
+        guideMd: m.guideMd, summaryMd: m.summaryMd,
+      },
+      update: {
+        slug: m.slug, name: m.name, block: m.block, weight: m.weight, priority: m.priority,
+        examQuestions: m.examQuestions, order: m.order, guideMd: m.guideMd, summaryMd: m.summaryMd,
+      },
+    });
+
+    const sectionIds = new Map<string, string>();
+    for (const [i, title] of m.sections.entries()) {
+      const s = await db.topicSection.upsert({
+        where: { moduleId_title: { moduleId: mod.id, title } },
+        create: { moduleId: mod.id, title, order: i },
+        update: { order: i },
+      });
+      sectionIds.set(title, s.id);
+    }
+
+    const existing = await db.topic.findMany({ where: { moduleId: mod.id } });
+    const byKey = new Map(existing.map((t) => [t.key, t]));
+    const idByKey = new Map<string, string>();
+
+    // Pais antes dos filhos (a ordem do arquivo já garante isso).
+    for (const t of m.topics) {
+      const data = {
+        moduleId: mod.id,
+        sectionId: t.section ? sectionIds.get(t.section)! : null,
+        parentId: t.parentKey ? idByKey.get(t.parentKey) ?? null : null,
+        text: t.text,
+        order: t.order,
+        archived: false,
+      };
+      const prev = byKey.get(t.key);
+      if (prev) {
+        if (prev.archived) report.restored++;
+        else report.updated++;
+        await db.topic.update({ where: { id: prev.id }, data });
+        idByKey.set(t.key, prev.id);
+      } else {
+        const created = await db.topic.create({ data: { key: t.key, ...data } });
+        report.created++;
+        idByKey.set(t.key, created.id);
+      }
+    }
+
+    const keep = new Set(m.topics.map((t) => t.key));
+    for (const t of existing) {
+      if (!keep.has(t.key) && !t.archived) {
+        await db.topic.update({ where: { id: t.id }, data: { archived: true } });
+        report.archived++;
+        report.archivedList.push(`${m.code}: ${t.text}`);
+      }
+    }
+    console.log(`✔ ${m.code} ${m.name} — ${m.topics.length} tópicos`);
+  }
+
+  console.log(
+    `\nResumo: ${modules.length} módulos · ${report.created} criados · ${report.updated} atualizados · ` +
+      `${report.restored} restaurados · ${report.archived} arquivados`,
+  );
+  if (report.archivedList.length) {
+    console.log("\nArquivados (confira se não foi só uma edição de texto — o progresso neles fica guardado):");
+    for (const a of report.archivedList) console.log(`  - ${a}`);
+  }
+  await db.$disconnect();
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});
