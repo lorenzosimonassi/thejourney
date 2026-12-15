@@ -25,6 +25,18 @@ export const MOCK_TARGETS = [
   { name: "Simulado 5", target: 7.5, when: "S9" },
 ] as const;
 
+const MOCK_SEPARATOR = " · ";
+
+/** Nome salvo: simulado do plano e/ou prova-base ("Simulado 2 · TRT 2022"). */
+export function mockName(planned: string, base: string): string {
+  return [planned, base.trim()].filter(Boolean).join(MOCK_SEPARATOR);
+}
+
+/** Simulado do plano a que o registro corresponde, se houver. */
+export function mockTargetOf(name: string) {
+  return MOCK_TARGETS.find((t) => name === t.name || name.startsWith(t.name + MOCK_SEPARATOR)) ?? null;
+}
+
 // ───────────── Progresso ─────────────
 
 export interface ProgressInput {
@@ -154,4 +166,13 @@ export function daysUntil(target: string, from: string): number {
 export function weekStart(day: string): string {
   const dow = dayToDate(day).getUTCDay(); // 0 = dom
   return addDays(day, dow === 0 ? -6 : 1 - dow);
+}
+
+/** Segunda-feira da semana pedida na URL, dentro dos limites; valor inválido cai na semana de hoje. */
+export function resolveWeek(param: unknown, today: string, first: string, last: string): string {
+  const valid = typeof param === "string" && /^\d{4}-\d{2}-\d{2}$/.test(param) && !Number.isNaN(dayToDate(param).getTime());
+  const week = weekStart(valid ? param : today);
+  const min = weekStart(first);
+  const max = weekStart(last);
+  return week < min ? min : week > max ? max : week;
 }

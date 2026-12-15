@@ -5,7 +5,7 @@ import { InlineMarkdown } from "@/components/markdown";
 import { ModuleTag } from "@/components/module-tag";
 import type { QuestionsPageData } from "@/lib/data";
 import { addDays, dayToDate } from "@/lib/rules";
-import { ConfirmDelete } from "./confirm-delete";
+import { ConfirmDelete } from "@/components/confirm-delete";
 
 type Log = QuestionsPageData["logs"][number];
 

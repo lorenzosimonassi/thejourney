@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { LineTab, LineTabsList } from "@/components/line-tab";
 import { NativeSelect } from "@/components/native-select";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
 import type { QuestionsPageData } from "@/lib/data";
 import { AddErrorDialog } from "./add-error-dialog";
 import { ErrorList } from "./error-list";
@@ -46,17 +47,17 @@ export function QuestionsView({ modules, logs, errors, today }: QuestionsPageDat
       )}
 
       <Tabs defaultValue="historico" className="gap-6">
-        <TabsList variant="line" className="h-auto w-full justify-start gap-1 border-b border-hairline p-0">
-          <Tab value="historico">Histórico</Tab>
-          <Tab value="erros">
+        <LineTabsList>
+          <LineTab value="historico">Histórico</LineTab>
+          <LineTab value="erros">
             Caderno de erros
             {toReview > 0 && (
               <span className="tabular-nums">
                 ({toReview}<span className="sr-only"> para revisar</span>)
               </span>
             )}
-          </Tab>
-        </TabsList>
+          </LineTab>
+        </LineTabsList>
         <TabsContent value="historico" className="text-base">
           <LogHistory logs={shownLogs} today={today} />
         </TabsContent>
@@ -66,16 +67,5 @@ export function QuestionsView({ modules, logs, errors, today }: QuestionsPageDat
         </TabsContent>
       </Tabs>
     </div>
-  );
-}
-
-function Tab({ value, children }: { value: string; children: React.ReactNode }) {
-  return (
-    <TabsTrigger
-      value={value}
-      className="h-11 flex-none px-3 text-base font-semibold text-muted-foreground after:bg-primary data-active:text-primary"
-    >
-      {children}
-    </TabsTrigger>
   );
 }

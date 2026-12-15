@@ -8,7 +8,7 @@ import { ModuleTag } from "@/components/module-tag";
 import { Button } from "@/components/ui/button";
 import type { QuestionsPageData } from "@/lib/data";
 import { daysUntil, XP } from "@/lib/rules";
-import { ConfirmDelete } from "./confirm-delete";
+import { ConfirmDelete } from "@/components/confirm-delete";
 
 type ErrorItem = QuestionsPageData["errors"][number];
 

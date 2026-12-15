@@ -1,13 +1,18 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/lib/db";
+import { PLAN_START } from "@/lib/plan/plan-data";
 import {
+  addDays,
   dateToDay,
   dayToDate,
   goalCurrent,
   isoDay,
   levelInfo,
+  EXAM_DATE,
+  MOCK_TARGETS,
   mockScore,
+  mockTargetOf,
   totalXp,
   weightedProgress,
   type GoalKind,
@@ -238,3 +243,78 @@ export async function getQuestionsPage(userId: string) {
 }
 
 export type QuestionsPageData = Awaited<ReturnType<typeof getQuestionsPage>>;
+
+/** Página de simulados: resultados do usuário e os simulados do plano que ainda faltam. */
+export async function getMockExamsPage(userId: string) {
+  const [rows, plan] = await Promise.all([
+    db.mockExam.findMany({ where: { userId }, orderBy: [{ date: "desc" }, { createdAt: "desc" }] }),
+    getPlanForDays(userId, PLAN_START, EXAM_DATE),
+  ]);
+  const exams = rows.map((m) => ({
+    id: m.id,
+    name: m.name,
+    day: dateToDay(m.date),
+    generalCorrect: m.generalCorrect,
+    specificCorrect: m.specificCorrect,
+    durationMin: m.durationMin,
+    weakPoint: m.weakPoint,
+    score: mockScore(m.generalCorrect, m.specificCorrect),
+    target: mockTargetOf(m.name)?.target ?? null,
+  }));
+  const done = new Set(rows.map((m) => mockTargetOf(m.name)?.name));
+  const blocks = plan.filter((b) => b.kind === "SIMULADO");
+  const upcoming = MOCK_TARGETS.filter((t) => !done.has(t.name)).map((t) => ({
+    name: t.name,
+    target: t.target,
+    day: blocks.find((b) => b.title.toLowerCase().includes(t.name.toLowerCase()))?.day ?? null,
+  }));
+  return { exams, upcoming };
+}
+
+export type MockExamsPageData = Awaited<ReturnType<typeof getMockExamsPage>>;
+
+/** Mundinho: semana do plano, tarefas, metas e anotações do usuário. */
+export async function getMundinho(userId: string, week: string) {
+  const [blocks, tasks, goals, notes, modules] = await Promise.all([
+    getPlanForDays(userId, week, addDays(week, 6)),
+    db.task.findMany({
+      where: { userId },
+      orderBy: [{ doneAt: { sort: "desc", nulls: "first" } }, { dueDate: { sort: "asc", nulls: "last" } }, { createdAt: "asc" }],
+    }),
+    getGoalsWithProgress(userId),
+    db.note.findMany({
+      where: { userId },
+      orderBy: { updatedAt: "desc" },
+      include: { module: { select: { code: true } }, topic: { select: { text: true } } },
+    }),
+    getModuleOptions(),
+  ]);
+  return {
+    blocks,
+    tasks: tasks.map((t) => ({ id: t.id, text: t.text, doneAt: t.doneAt, dueDate: t.dueDate })),
+    goals: goals.map((g) => ({
+      id: g.id,
+      title: g.title,
+      kind: g.kind,
+      target: g.target,
+      current: g.current,
+      pct: g.pct,
+      completed: !!g.completedAt,
+      deadline: g.deadline ? dateToDay(g.deadline) : null,
+      module: g.module,
+    })),
+    notes: notes.map((n) => ({
+      id: n.id,
+      title: n.title,
+      bodyMd: n.bodyMd,
+      moduleId: n.moduleId,
+      topicId: n.topicId,
+      moduleCode: n.module?.code ?? null,
+      topic: n.topic?.text ?? null,
+      updatedDay: isoDay(n.updatedAt),
+    })),
+    modules,
+  };
+}
+
+export type MundinhoData = Awaited<ReturnType<typeof getMundinho>>;

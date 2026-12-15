@@ -5,7 +5,10 @@ import {
   goalCurrent,
   isoDay,
   levelInfo,
+  mockName,
   mockScore,
+  mockTargetOf,
+  resolveWeek,
   totalXp,
   weekStart,
   weightedProgress,
@@ -23,6 +26,19 @@ describe("mockScore (item 11.2 do edital)", () => {
   it("rejeita valores fora da faixa", () => {
     expect(() => mockScore(31, 0)).toThrow();
     expect(() => mockScore(0, 51)).toThrow();
+  });
+});
+
+describe("simulados do plano", () => {
+  it("monta o nome e reencontra a meta", () => {
+    expect(mockName("Simulado 2", " TRT 2022 ")).toBe("Simulado 2 · TRT 2022");
+    expect(mockTargetOf(mockName("Simulado 2", "TRT 2022"))?.target).toBe(6.5);
+    expect(mockTargetOf(mockName("Diagnóstico", ""))?.name).toBe("Diagnóstico");
+  });
+  it("outros simulados não têm meta", () => {
+    expect(mockName("", "TRT 2022")).toBe("TRT 2022");
+    expect(mockTargetOf("TRT 2022")).toBeNull();
+    expect(mockTargetOf("Simulado 20")).toBeNull();
   });
 });
 
@@ -76,5 +92,19 @@ describe("datas", () => {
     expect(weekStart("2026-12-14")).toBe("2026-12-14");
     expect(weekStart("2026-12-20")).toBe("2026-12-14");
     expect(weekStart("2026-12-17")).toBe("2026-12-14");
+  });
+});
+
+describe("resolveWeek", () => {
+  const at = (p: unknown) => resolveWeek(p, "2026-12-16", "2026-12-14", "2027-02-21");
+  it("usa a segunda-feira do dia pedido", () => expect(at("2027-01-17")).toBe("2027-01-11"));
+  it("sem valor ou com valor inválido, usa a semana de hoje", () => {
+    expect(at(undefined)).toBe("2026-12-14");
+    expect(at("2027-13-45")).toBe("2026-12-14");
+    expect(at(["2027-01-17"])).toBe("2026-12-14");
+  });
+  it("não sai do período do plano", () => {
+    expect(at("2020-01-01")).toBe("2026-12-14");
+    expect(at("2030-01-01")).toBe("2027-02-15");
   });
 });

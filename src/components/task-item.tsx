@@ -6,12 +6,18 @@ import { toast } from "sonner";
 import { deleteTask, toggleTask } from "@/app/actions";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
+import { formatDay } from "@/lib/format";
+import { dateToDay } from "@/lib/rules";
 import { cn } from "@/lib/utils";
 
-export function TaskItem({ task, showDate }: { task: { id: string; text: string; doneAt: Date | null; dueDate: Date | null }; showDate?: boolean }) {
+/** Com `today`, mostra a data (e se atrasou) no lugar da legenda "Minha tarefa". */
+export function TaskItem({ task, today }: { task: { id: string; text: string; doneAt: Date | null; dueDate: Date | null }; today?: string }) {
   const [done, setDone] = useOptimistic(!!task.doneAt);
   const [, start] = useTransition();
   const id = `task-${task.id}`;
+  const due = task.dueDate && dateToDay(task.dueDate);
+  const late = !!due && !!today && due < today && !done;
+  const caption = !today ? "Minha tarefa" : due ? `${formatDay(due)}${late ? " · atrasada" : ""}` : null;
   return (
     <li className="group flex items-start gap-3 py-3">
       <Checkbox
@@ -30,10 +36,7 @@ export function TaskItem({ task, showDate }: { task: { id: string; text: string;
         <label htmlFor={id} className={cn("block text-[15px] leading-snug", done && "text-muted-foreground line-through decoration-mid")}>
           {task.text}
         </label>
-        <p className="mt-1 text-xs text-muted-foreground">
-          Minha tarefa
-          {showDate && task.dueDate && ` · ${task.dueDate.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", timeZone: "UTC" })}`}
-        </p>
+        {caption && <p className={cn("mt-1 text-xs", late ? "text-warning" : "text-muted-foreground")}>{caption}</p>}
       </div>
       <Button
         variant="ghost"

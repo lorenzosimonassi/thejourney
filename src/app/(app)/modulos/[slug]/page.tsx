@@ -8,12 +8,13 @@ import { requireUser } from "@/lib/session";
 import { getModuleDetail, getModuleOptions, type ModuleDetail } from "@/lib/data";
 import { CHECKLIST_MARKER } from "@/lib/content/parse";
 import { Markdown, InlineMarkdown } from "@/components/markdown";
+import { LineTab, LineTabsList } from "@/components/line-tab";
 import { ModuleTag } from "@/components/module-tag";
 import { ProgressBar } from "@/components/progress-bar";
 import { LogQuestionsDialog } from "@/components/log-questions-dialog";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { TopicChecklist } from "../_components/topic-checklist";
 
 export async function generateMetadata({ params }: PageProps<"/modulos/[slug]">): Promise<Metadata> {
@@ -78,12 +79,12 @@ async function ModuleView({ params }: { params: PageProps<"/modulos/[slug]">["pa
       </header>
 
       <Tabs defaultValue="guia" className="gap-6">
-        <TabsList variant="line" className="h-auto w-full justify-start gap-1 overflow-x-auto border-b border-hairline p-0">
-          <Tab value="guia">Guia</Tab>
-          <Tab value="resumos">Resumos</Tab>
-          <Tab value="anotacoes">Minhas anotações{m.notes.length > 0 && ` (${m.notes.length})`}</Tab>
-          <Tab value="questoes">Questões{m.logs.length > 0 && ` (${m.totals.total})`}</Tab>
-        </TabsList>
+        <LineTabsList>
+          <LineTab value="guia">Guia</LineTab>
+          <LineTab value="resumos">Resumos</LineTab>
+          <LineTab value="anotacoes">Minhas anotações{m.notes.length > 0 && ` (${m.notes.length})`}</LineTab>
+          <LineTab value="questoes">Questões{m.logs.length > 0 && ` (${m.totals.total})`}</LineTab>
+        </LineTabsList>
 
         <TabsContent value="guia" className="grid gap-8 text-base">
           {guideBefore.trim() && <Markdown>{guideBefore}</Markdown>}
@@ -111,24 +112,13 @@ async function ModuleView({ params }: { params: PageProps<"/modulos/[slug]">["pa
   );
 }
 
-function Tab({ value, children }: { value: string; children: React.ReactNode }) {
-  return (
-    <TabsTrigger
-      value={value}
-      className="h-11 flex-none px-3 text-base font-semibold text-muted-foreground after:bg-primary data-active:text-primary"
-    >
-      {children}
-    </TabsTrigger>
-  );
-}
-
 function Empty({ children }: { children: React.ReactNode }) {
   return <p className="max-w-xl rounded-2xl border border-dashed border-hairline p-6 text-muted-foreground">{children}</p>;
 }
 
 function NotesTab({ notes }: { notes: ModuleDetail["notes"] }) {
   if (notes.length === 0) {
-    return <Empty>Suas anotações ligadas a este módulo aparecem aqui. Você vai criá-las no Mundinho.</Empty>;
+    return <Empty>Suas anotações ligadas a este módulo aparecem aqui. Crie no Mundinho, na aba Anotações.</Empty>;
   }
   return (
     <ul className="grid gap-4">
