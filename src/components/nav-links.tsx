@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BookOpen, CalendarCheck, ClipboardList, NotebookPen, Trophy } from "lucide-react";
@@ -13,12 +14,28 @@ export const NAV = [
   { href: "/mundinho", label: "Mundinho", icon: NotebookPen },
 ] as const;
 
-function isActive(pathname: string, href: string) {
+/**
+ * Em rotas dinâmicas o pathname só existe na requisição. Por isso cada menu fica num Suspense,
+ * e o fallback (pathname null) é o mesmo menu sem item ativo.
+ */
+function isActive(pathname: string | null, href: string) {
+  if (pathname === null) return false;
   return href === "/" ? pathname === "/" : pathname.startsWith(href);
 }
 
 export function DesktopNav() {
-  const pathname = usePathname();
+  return (
+    <Suspense fallback={<DesktopNavLinks pathname={null} />}>
+      <DesktopNavCurrent />
+    </Suspense>
+  );
+}
+
+function DesktopNavCurrent() {
+  return <DesktopNavLinks pathname={usePathname()} />;
+}
+
+function DesktopNavLinks({ pathname }: { pathname: string | null }) {
   return (
     <nav aria-label="Principal" className="hidden md:flex items-center gap-1">
       {NAV.map(({ href, label }) => {
@@ -42,7 +59,18 @@ export function DesktopNav() {
 }
 
 export function MobileNav() {
-  const pathname = usePathname();
+  return (
+    <Suspense fallback={<MobileNavLinks pathname={null} />}>
+      <MobileNavCurrent />
+    </Suspense>
+  );
+}
+
+function MobileNavCurrent() {
+  return <MobileNavLinks pathname={usePathname()} />;
+}
+
+function MobileNavLinks({ pathname }: { pathname: string | null }) {
   return (
     <nav
       aria-label="Principal"

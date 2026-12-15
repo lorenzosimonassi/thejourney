@@ -5,6 +5,7 @@ import {
   dateToDay,
   dayToDate,
   goalCurrent,
+  isoDay,
   levelInfo,
   mockScore,
   totalXp,
@@ -196,3 +197,44 @@ export async function getModuleNav() {
   cacheTag("content");
   return db.module.findMany({ orderBy: { order: "asc" }, select: { slug: true, code: true, block: true } });
 }
+
+/** Página de questões: histórico de registros e caderno de erros (nunca revisados primeiro). */
+export async function getQuestionsPage(userId: string) {
+  const modSelect = { select: { id: true, code: true, name: true } } as const;
+  const [logs, errors, modules] = await Promise.all([
+    db.questionLog.findMany({
+      where: { userId },
+      orderBy: [{ date: "desc" }, { createdAt: "desc" }],
+      include: { module: modSelect, topic: { select: { text: true } }, _count: { select: { errors: true } } },
+    }),
+    db.errorEntry.findMany({
+      where: { userId },
+      orderBy: [{ lastReviewedAt: { sort: "asc", nulls: "first" } }, { createdAt: "desc" }],
+      include: { module: modSelect },
+    }),
+    db.module.findMany({ orderBy: { order: "asc" }, ...modSelect }),
+  ]);
+  return {
+    modules,
+    logs: logs.map((l) => ({
+      id: l.id,
+      module: l.module,
+      topic: l.topic?.text ?? null,
+      day: dateToDay(l.date),
+      total: l.total,
+      correct: l.correct,
+      source: l.source,
+      errors: l._count.errors,
+    })),
+    errors: errors.map((e) => ({
+      id: e.id,
+      module: e.module,
+      subject: e.subject,
+      rule: e.rule,
+      reviewCount: e.reviewCount,
+      lastReviewedDay: e.lastReviewedAt ? isoDay(e.lastReviewedAt) : null,
+    })),
+  };
+}
+
+export type QuestionsPageData = Awaited<ReturnType<typeof getQuestionsPage>>;

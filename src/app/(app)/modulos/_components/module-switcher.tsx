@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { ListTree } from "lucide-react";
 import BranchedMenu from "@/components/BranchedMenu";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export interface NavModule {
   slug: string;
@@ -69,7 +70,10 @@ export function ModuleSwitcher({ modules }: { modules: NavModule[] }) {
     <>
       <aside aria-label="Trocar de módulo" className="hidden lg:block">
         <div className="sticky top-24">
-          <Menu modules={modules} />
+          {/* O módulo atual vem da URL, que só existe na requisição. */}
+          <Suspense fallback={<Skeleton className="h-[432px] w-full" />}>
+            <Menu modules={modules} />
+          </Suspense>
         </div>
       </aside>
       <div className="lg:hidden">
