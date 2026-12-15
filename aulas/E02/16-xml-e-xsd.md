@@ -139,7 +139,7 @@ O SOAP é um protocolo que permite que aplicações troquem informações no for
 Gabarito conferido: C
 Comentário: A especificação **proíbe** DTD na mensagem. As demais invertem o que é obrigatório (Envelope e Body) e o que é opcional (Header e Fault).
 
-### FGV 2018 | Banestes, Analista em TI, Desenvolvimento de Sistemas, questão 46
+### FGV 2021 | Banestes, Analista em TI, Desenvolvimento de Sistemas, questão 46
 
 Com referência à sintaxe do formato XML, um elemento (*XML element*) pode conter:
 
@@ -148,7 +148,7 @@ Com referência à sintaxe do formato XML, um elemento (*XML element*) pode cont
 (C) atributos, texto, outros elementos XML e arrays;
 (D) texto, formato e outros elementos XML;
 (E) texto, outros elementos XML e arrays.
-Gabarito conferido: B
+Gabarito: B
 Comentário: XML não tem **array** (isso é JSON): para uma lista, repete-se o elemento. E "formato" não faz parte do XML, que só descreve dados.
 
 ### Inédita

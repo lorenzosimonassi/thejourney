@@ -76,7 +76,7 @@ finally:
 
 # Questões
 
-### FGV 2018 | Banestes, Analista em TI, Desenvolvimento de Sistemas, questão 53
+### FGV 2021 | Banestes, Analista em TI, Desenvolvimento de Sistemas, questão 53
 
 Considere o código Python 2.7 a seguir.
 
@@ -97,7 +97,7 @@ O resultado da execução desse código é:
 (C) `[20, 1, 4, 9, 16, 25, 36, 49, 64]`
 (D) `[20, 1, 4, 9, 16, 25, 36, 49, 64, 81]`
 (E) `[20, 4, 9, 16, 25, 36, 49, 64, 81]`
-Gabarito conferido: D
+Gabarito: D
 Comentário: A lista já começa com `[20]`, de tamanho 1. Cada volta acrescenta o tamanho atual ao quadrado: 1, 4, 9… até ter **10** elementos. São o 20 mais nove quadrados, de 1 a 81.
 
 ### Inédita

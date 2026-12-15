@@ -115,7 +115,7 @@ Para indicar que o método `mensagem` responderá a uma solicitação HTTP GET e
 Gabarito: B
 Comentário: No JAX-RS, há uma anotação por verbo (`@GET`, `@POST`). `@Produces` diz o que o método **devolve**, e `@Consumes`, o que ele **recebe**.
 
-### FGV 2018 | Banestes, Analista em TI, Desenvolvimento de Sistemas, questão 42
+### FGV 2021 | Banestes, Analista em TI, Desenvolvimento de Sistemas, questão 42
 
 No contexto dos métodos disponíveis pelo protocolo HTTP, a lista que contém apenas métodos válidos é:
 
@@ -124,7 +124,7 @@ No contexto dos métodos disponíveis pelo protocolo HTTP, a lista que contém a
 (C) POST, READ, WRITE;
 (D) PUT, SET, WRITE;
 (E) SEND, INPUT, OUTPUT.
-Gabarito conferido: A
+Gabarito: A
 Comentário: SEND, READ, WRITE, SET, INPUT e OUTPUT não existem no HTTP. Além dos três da letra A, há DELETE, PATCH, HEAD e OPTIONS, entre outros.
 
 ### Inédita

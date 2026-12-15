@@ -138,7 +138,7 @@ A lacuna pode ser preenchida corretamente APENAS pelo que consta em
 Gabarito: C
 Comentário: `getElementsByType` **não existe**. Os outros três chegam ao mesmo campo: ele tem o id `nome`, é o primeiro `input` e é o primeiro com a classe `nome`.
 
-### FGV 2018 | Banestes, Analista em TI, Desenvolvimento de Sistemas, questão 44
+### FGV 2021 | Banestes, Analista em TI, Desenvolvimento de Sistemas, questão 44
 
 Numa aplicação web, considere o caso em que um arquivo intitulado `xpto.txt` é obtido do servidor sem que a página inteira seja recarregada. A estrutura básica correta do código para o uso da tecnologia Ajax nesse caso é:
 
@@ -175,7 +175,7 @@ const xhttp = new XMLRequest();
 xhttp.onload("GET", "xpto.txt");
 xhttp.send();
 ```
-Gabarito conferido: D
+Gabarito: D
 Comentário: A sequência é criar o `XMLHttpRequest`, definir o que fazer na chegada (`onload`), abrir e enviar. A letra A envia, mas não trata a resposta. Hoje se usa `fetch`, mas o Ajax clássico ainda cai.
 
 ### FCC 2017 | TRF 5ª Região, Analista Judiciário, Informática/Desenvolvimento, questão 39

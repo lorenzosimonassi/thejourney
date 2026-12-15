@@ -101,7 +101,7 @@ Considerando o conceito de herança em C# e que o código será executado em con
 Gabarito: A
 Comentário: Herança em C# usa `:`, o que elimina C (`extends`) e E (`inherit`). `override` não se aplica a classe (B). Em método `static` não existe `this` (B e D).
 
-### FGV 2018 | Banestes, Analista em TI, Desenvolvimento de Sistemas, questão 55
+### FGV 2021 | Banestes, Analista em TI, Desenvolvimento de Sistemas, questão 55
 
 Considere o código C# a seguir.
 
@@ -127,7 +127,7 @@ A implementação correta da classe referida no código acima é:
 (C) `class Pessoa { private string nome; public string Nome { get return nome; set nome = value; } }`
 (D) `class Pessoa { private string nome; public string Nome { get() { return nome; } set(string value) { nome = value; } } }`
 (E) `class Pessoa { private string nome; public string Nome { public get string { return nome; } public set string { nome = value; } } }`
-Gabarito conferido: B
+Gabarito: B
 Comentário: A classe usada é `Pessoa`, o que elimina A. A sintaxe da propriedade é `get { ... } set { ... }`, sem parênteses e sem declarar `value`, que já existe. As alternativas foram resumidas: no original, todas aparecem dentro de `namespace MinhaProva`.
 
 ### Inédita
