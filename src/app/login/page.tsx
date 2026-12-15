@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Entrar" };
 
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
-    <main className="mx-auto grid min-h-dvh w-full max-w-6xl content-start gap-6 p-4 md:grid-cols-2 md:content-center md:items-center md:p-8">
+    <main className="mx-auto grid min-h-dvh w-full max-w-screen-2xl content-start gap-6 p-4 md:grid-cols-2 md:content-center md:items-center md:p-8">
       <Suspense fallback={null}>
         <RedirectIfLoggedIn />
       </Suspense>

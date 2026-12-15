@@ -1,4 +1,5 @@
 import "server-only";
+import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/lib/db";
 import {
   dateToDay,
@@ -187,3 +188,11 @@ export async function getModuleDetail(slug: string, userId: string) {
 }
 
 export type ModuleDetail = NonNullable<Awaited<ReturnType<typeof getModuleDetail>>>;
+
+/** Lista de módulos para navegação (conteúdo, igual para todos): em cache, muda só na importação. */
+export async function getModuleNav() {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("content");
+  return db.module.findMany({ orderBy: { order: "asc" }, select: { slug: true, code: true, block: true } });
+}

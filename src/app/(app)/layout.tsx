@@ -20,7 +20,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
         Pular para o conteúdo
       </a>
       <header className="sticky top-0 z-40 border-b border-hairline bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 md:px-8">
+        <div className="mx-auto flex h-16 max-w-screen-2xl items-center gap-4 px-4 md:px-8 xl:px-12">
           <Link href="/" className="flex items-center gap-2 text-lg font-bold tracking-[-0.2px] text-navy">
             <JourneyMark />
             The Journey
@@ -33,7 +33,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           </div>
         </div>
       </header>
-      <main id="conteudo" className="mx-auto w-full max-w-6xl flex-1 px-4 pb-28 pt-6 md:px-8 md:pb-16 md:pt-10">
+      <main id="conteudo" className="mx-auto w-full max-w-screen-2xl flex-1 px-4 pb-28 pt-6 md:px-8 xl:px-12 md:pb-16 md:pt-10">
         {children}
       </main>
       <MobileNav />
