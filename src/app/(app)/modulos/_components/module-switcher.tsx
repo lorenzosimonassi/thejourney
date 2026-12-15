@@ -7,6 +7,7 @@ import BranchedMenu from "@/components/BranchedMenu";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
+import { MODULE_SHORT_NAMES } from "@/lib/module-names";
 
 export interface NavModule {
   slug: string;
@@ -14,29 +15,11 @@ export interface NavModule {
   block: "ESPECIFICOS" | "GERAIS";
 }
 
-// Nomes curtos: o menu não quebra linha.
-const SHORT: Record<string, string> = {
-  E01: "Programação",
-  E02: "Web, Mobile e APIs",
-  E03: "Banco de Dados e BI",
-  E04: "Engenharia de Software",
-  E05: "Arquitetura",
-  E06: "DevOps e Nuvem",
-  E07: "Segurança e LGPD",
-  E08: "Governança de TI",
-  E09: "SO e Redes",
-  E10: "Inglês Técnico",
-  G1: "Português",
-  G2: "RLM e Mat. Financeira",
-  G3: "Mercado Financeiro",
-  G4: "Ética e Compliance",
-};
-
 function Menu({ modules, onPicked }: { modules: NavModule[]; onPicked?: () => void }) {
   const router = useRouter();
   const pathname = usePathname();
   const current = pathname.split("/")[2] ?? "";
-  const toItem = (m: NavModule) => ({ value: m.slug, label: `${m.code}  ${SHORT[m.code] ?? m.code}` });
+  const toItem = (m: NavModule) => ({ value: m.slug, label: `${m.code}  ${MODULE_SHORT_NAMES[m.code] ?? m.code}` });
   const items = [
     { label: "Conhecimentos Específicos", children: modules.filter((m) => m.block === "ESPECIFICOS").map(toItem) },
     { label: "Conhecimentos Gerais", children: modules.filter((m) => m.block === "GERAIS").map(toItem) },
@@ -52,9 +35,9 @@ function Menu({ modules, onPicked }: { modules: NavModule[]; onPicked?: () => vo
         onPicked?.();
         if (slug !== current) router.push(`/modulos/${slug}`);
       }}
-      color="#111111"
-      accentColor="#111111"
-      lineColor="#e5e5e5"
+      color="var(--tj-ink)"
+      accentColor="var(--tj-ink)"
+      lineColor="var(--tj-hairline)"
       width={280}
       fontSize={17}
       rowHeight={44}

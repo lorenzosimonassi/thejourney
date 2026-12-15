@@ -5,9 +5,9 @@ import { cn } from "@/lib/utils";
 
 const CALLOUT_STYLE: Record<CalloutKind, { icon: LucideIcon; className: string }> = {
   EXEMPLO: { icon: Lightbulb, className: "border-hairline bg-surface" },
-  PEGADINHA: { icon: TriangleAlert, className: "border-ink bg-white" },
+  PEGADINHA: { icon: TriangleAlert, className: "border-ink bg-background" },
   DECORE: { icon: Brain, className: "border-owl bg-owl-soft" },
-  ATENCAO: { icon: TriangleAlert, className: "border-ink bg-white" },
+  ATENCAO: { icon: TriangleAlert, className: "border-ink bg-background" },
 };
 
 export function SummaryView({ md }: { md: string }) {
@@ -18,7 +18,7 @@ export function SummaryView({ md }: { md: string }) {
   return (
     <div className="grid grid-cols-1 gap-6">
       {focus && (
-        <section className="rounded-2xl bg-ink p-5 text-white md:p-8">
+        <section className="rounded-2xl bg-panel p-5 text-white md:p-8">
           <h2 className="mb-4 flex items-center gap-3 text-3xl font-bold">
             <Target className="size-8 shrink-0 text-owl" aria-hidden /> O que focar
           </h2>

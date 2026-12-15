@@ -3,6 +3,8 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+/* ilustração do card enquanto ele está com o mouse ou com o foco do teclado */
+@custom-variant lift (&:is(:where(.group):is(:hover, :focus-visible) *));
 
 @theme inline {
   --color-background: var(--background);
@@ -14,6 +16,9 @@
   --color-owl-soft: var(--tj-owl-soft);
   --color-owl-ink: var(--tj-owl-ink);
   --color-ink: var(--tj-ink);
+  --color-paper: var(--background);
+  --color-panel: var(--tj-panel);
+  --color-on-owl: var(--tj-on-owl);
   --color-mid: var(--tj-mid);
   --color-hairline: var(--tj-hairline);
   --color-surface: var(--tj-surface);
@@ -80,6 +85,7 @@
 }
 
 :root {
+  color-scheme: light;
   /* Base: duolingo.design.md, em preto e branco. O verde aparece só em detalhes:
      progresso, item marcado, aba ativa e a ação principal. Texto verde usa owl-ink (contraste). */
   --tj-owl: #58cc02;
@@ -87,6 +93,8 @@
   --tj-owl-soft: #d7ffb8;
   --tj-owl-ink: #3b7300;
   --tj-ink: #111111;
+  --tj-panel: #111111; /* bloco de destaque: escuro nos dois modos, sempre com texto branco */
+  --tj-on-owl: #111111; /* texto sobre o verde: escuro nos dois modos */
   --tj-muted: #5c5c5c;
   --tj-mid: #afafaf;
   --tj-hairline: #e5e5e5;
@@ -94,12 +102,12 @@
 
   --background: #ffffff;
   --foreground: var(--tj-ink);
-  --card: #ffffff;
+  --card: var(--background);
   --card-foreground: var(--tj-ink);
-  --popover: #ffffff;
+  --popover: var(--background);
   --popover-foreground: var(--tj-ink);
   --primary: var(--tj-ink);
-  --primary-foreground: #ffffff;
+  --primary-foreground: var(--background);
   --secondary: var(--tj-surface);
   --secondary-foreground: var(--tj-ink);
   --muted: var(--tj-surface);
@@ -116,16 +124,54 @@
   --chart-4: var(--tj-mid);
   --chart-5: var(--tj-hairline);
   --radius: 0.875rem;
-  --sidebar: #ffffff;
+  --sidebar: var(--background);
   --sidebar-foreground: var(--tj-ink);
   --sidebar-primary: var(--tj-ink);
-  --sidebar-primary-foreground: #ffffff;
+  --sidebar-primary-foreground: var(--background);
   --sidebar-accent: var(--tj-surface);
   --sidebar-accent-foreground: var(--tj-ink);
   --sidebar-border: var(--tj-hairline);
   --sidebar-ring: var(--tj-ink);
 }
 
+/* Modo escuro: só os tons-base mudam, o resto do tema deriva deles. */
+.dark {
+  color-scheme: dark;
+  --background: #141414;
+  --popover: #1e1e1e;
+  --tj-ink: #f5f5f5;
+  --tj-panel: #2a2a2a;
+  --tj-muted: #b3b3b3;
+  --tj-mid: #757575;
+  --tj-hairline: #383838;
+  --tj-surface: #242424;
+  --tj-owl-soft: #1f3d0c;
+  --tj-owl-ink: #93e84f;
+}
+
+/* Trilha dos módulos: um traço liga cada card ao seguinte. */
+.trail > li { position: relative; }
+.trail > li + li::before {
+  content: "";
+  position: absolute;
+  background: var(--tj-mid);
+  width: 4px;
+  height: 2rem;
+  left: calc(50% - 2px);
+  top: -2rem;
+}
+@media (min-width: 40rem) {
+  .trail > li + li::before { width: 2rem; height: 4px; left: -2rem; top: calc(50% - 2px); }
+}
+@media (min-width: 40rem) and (max-width: 63.99rem) {
+  .trail > li:nth-child(2n + 1)::before { display: none; }
+}
+@media (min-width: 64rem) and (max-width: 79.99rem) {
+  .trail > li:nth-child(3n + 1)::before { display: none; }
+}
+@media (min-width: 80rem) {
+  .trail > li:nth-child(4n + 1)::before { display: none; }
+}
 
 @layer base {
   * {
@@ -191,7 +237,7 @@
   .prose-cards > ul, .prose-cards > ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .prose-callout { font-size: 1.0625rem; line-height: 1.5; overflow-wrap: anywhere; }
-.prose-callout code { background: #fff; }
+.prose-callout code { background: var(--background); }
 .prose-dark, .prose-dark p, .prose-dark li { color: #fff; }
 .prose-dark code { background: rgb(255 255 255 / 0.16); }
 .prose-option { font-size: 1.0625rem; line-height: 1.5; overflow-wrap: anywhere; }

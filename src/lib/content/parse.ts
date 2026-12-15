@@ -112,7 +112,7 @@ export function extractChecklist(code: string, guide: string) {
   return { sections, topics, guideMd };
 }
 
-/** Remove a seção pessoal "Minhas Anotações..." dos resumos (anotação pessoal vive no mundinho). */
+/** Remove a seção pessoal "Minhas Anotações..." dos resumos. */
 export function stripPersonalNotes(summary: string): string {
   const lines = splitLines(summary);
   const start = lines.findIndex((l) => /^## .*Minhas Anota/i.test(l));

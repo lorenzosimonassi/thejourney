@@ -22,11 +22,9 @@ export interface ChecklistTopic {
 export function TopicChecklist({
   sections,
   topics,
-  weight,
 }: {
   sections: { id: string; title: string }[];
   topics: ChecklistTopic[];
-  weight: number;
 }) {
   const [checked, setChecked] = useOptimistic(
     new Set(topics.filter((t) => t.checked).map((t) => t.id)),
@@ -44,7 +42,7 @@ export function TopicChecklist({
       setChecked({ id, value });
       const r = await toggleTopic(id, value);
       if (!r.ok) toast.error(r.error);
-      else if (value) toast.success("Tópico marcado", { description: `+${10 * weight} XP` });
+      else if (value) toast.success("Tópico marcado");
     });
   }
 

@@ -18,7 +18,7 @@ interface Props {
 
 function DoneMark({ done }: { done: boolean }) {
   return (
-    <span className={cn("grid size-5 place-items-center rounded-full border-2", done ? "border-owl bg-owl text-ink" : "border-mid")}>
+    <span className={cn("grid size-5 place-items-center rounded-full border-2", done ? "border-owl bg-owl text-on-owl" : "border-mid")}>
       {done && <Check className="size-3.5 stroke-[4]" />}
     </span>
   );
@@ -57,9 +57,9 @@ function Menu({ moduleSlug, code, lessons, onPicked }: Props & { onPicked?: () =
           onPicked?.();
           if (slug !== current) router.push(`/modulos/${moduleSlug}/${slug}`);
         }}
-        color="#111111"
-        accentColor="#111111"
-        lineColor="#e5e5e5"
+        color="var(--tj-ink)"
+        accentColor="var(--tj-ink)"
+        lineColor="var(--tj-hairline)"
         width={300}
         fontSize={17}
         rowHeight={44}

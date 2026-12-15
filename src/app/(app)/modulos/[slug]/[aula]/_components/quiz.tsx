@@ -61,7 +61,7 @@ export function Quiz({
           onAnswer={() => answer(i)}
         />
       ))}
-      <div className={cn("rounded-2xl p-5 md:p-8", finished ? "bg-ink text-white" : "border-2 border-hairline")} aria-live="polite">
+      <div className={cn("rounded-2xl p-5 md:p-8", finished ? "bg-panel text-white" : "border-2 border-hairline")} aria-live="polite">
         {finished ? (
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
@@ -110,7 +110,7 @@ function QuestionCard({
       <legend className="sr-only">Questão {number}</legend>
       <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
         <span className="text-2xl font-bold" aria-hidden>Questão {number}</span>
-        <span className={cn("rounded-lg px-2.5 py-1 text-sm font-bold", q.source ? "bg-ink text-white" : "bg-surface")}>
+        <span className={cn("rounded-lg px-2.5 py-1 text-sm font-bold", q.source ? "bg-ink text-paper" : "bg-surface")}>
           {q.source ? "Caiu em prova" : "Inédita"}
         </span>
         {q.source && <span className="text-sm text-muted-foreground">{q.source.replace(" | ", " · ")}</span>}
@@ -142,7 +142,7 @@ function QuestionCard({
               <span
                 className={cn(
                   "grid size-9 shrink-0 place-items-center rounded-lg font-bold",
-                  isAnswer ? "bg-owl text-ink" : isWrong || (!answered && picked === letter) ? "bg-ink text-white" : "bg-surface",
+                  isAnswer ? "bg-owl text-on-owl" : isWrong || (!answered && picked === letter) ? "bg-ink text-paper" : "bg-surface",
                 )}
               >
                 {isAnswer ? <Check className="size-5 stroke-[4]" aria-hidden /> : isWrong ? <X className="size-5 stroke-[4]" aria-hidden /> : letter}

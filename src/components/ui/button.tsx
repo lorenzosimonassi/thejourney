@@ -10,14 +10,14 @@ const buttonVariants = cva(
       variant: {
         // A "borda 3D" embaixo é a sombra chapada; ao apertar, o botão desce até ela.
         default:
-          "bg-ink text-white shadow-[0_4px_0_var(--tj-mid)] hover:bg-ink/85 active:translate-y-1 active:shadow-none",
-        go: "bg-owl text-ink shadow-[0_4px_0_var(--tj-owl-pressed)] hover:bg-owl/85 active:translate-y-1 active:shadow-none",
+          "bg-ink text-paper shadow-[0_4px_0_var(--tj-mid)] hover:bg-ink/85 active:translate-y-1 active:shadow-none",
+        go: "bg-owl text-on-owl shadow-[0_4px_0_var(--tj-owl-pressed)] hover:bg-owl/85 active:translate-y-1 active:shadow-none",
         outline:
           "border-hairline bg-background shadow-[0_4px_0_var(--tj-hairline)] hover:bg-surface active:translate-y-1 active:shadow-none aria-expanded:bg-surface",
         secondary: "bg-surface text-ink hover:bg-hairline aria-expanded:bg-hairline",
         ghost: "hover:bg-surface aria-expanded:bg-surface",
         destructive:
-          "bg-ink text-white shadow-[0_4px_0_var(--tj-mid)] hover:bg-ink/85 active:translate-y-1 active:shadow-none",
+          "bg-ink text-paper shadow-[0_4px_0_var(--tj-mid)] hover:bg-ink/85 active:translate-y-1 active:shadow-none",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {

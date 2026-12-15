@@ -7,7 +7,7 @@ export function NativeSelect({ className, children, ...props }: React.ComponentP
   return (
     <div className={cn("relative", className)}>
       <select
-        className="h-13 w-full appearance-none rounded-xl border-2 border-hairline bg-white pl-4 pr-11 text-base outline-none focus-visible:border-ring"
+        className="h-13 w-full appearance-none rounded-xl border-2 border-hairline bg-background pl-4 pr-11 text-base outline-none focus-visible:border-ring"
         {...props}
       >
         {children}

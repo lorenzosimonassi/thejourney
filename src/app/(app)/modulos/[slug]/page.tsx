@@ -3,11 +3,13 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, Plus } from "lucide-react";
+import { deleteQuestionLog } from "@/app/actions";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/session";
 import { getLessonNav, getModuleDetail, getModuleOptions, type ModuleDetail } from "@/lib/data";
 import { CHECKLIST_MARKER } from "@/lib/content/parse";
 import { Markdown, InlineMarkdown } from "@/components/markdown";
+import { ConfirmDelete } from "@/components/confirm-delete";
 import { LineTab, LineTabsList } from "@/components/line-tab";
 import { ModuleTag } from "@/components/module-tag";
 import { ProgressBar } from "@/components/progress-bar";
@@ -27,7 +29,7 @@ export async function generateMetadata({ params }: PageProps<"/modulos/[slug]">)
 export default function ModulePage({ params }: PageProps<"/modulos/[slug]">) {
   return (
     <div className="grid grid-cols-1 gap-6">
-      <Link href="/modulos" className="-ml-3 inline-flex h-12 w-fit items-center gap-2 rounded-xl px-3 font-bold hover:bg-surface">
+      <Link href="/" className="-ml-3 inline-flex h-12 w-fit items-center gap-2 rounded-xl px-3 font-bold hover:bg-surface">
         <ArrowLeft className="size-6" aria-hidden /> Módulos
       </Link>
       <Suspense fallback={<ModuleSkeleton />}>
@@ -85,7 +87,7 @@ async function ModuleView({ params }: { params: PageProps<"/modulos/[slug]">["pa
       {nextLesson && (
         <Link
           href={`/modulos/${slug}/${nextLesson.slug}`}
-          className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-ink p-5 text-white hover:bg-ink/90 md:p-8"
+          className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-panel p-5 text-white hover:bg-panel/90 md:p-8"
         >
           <span>
             <span className="block text-sm text-white/80">
@@ -93,7 +95,7 @@ async function ModuleView({ params }: { params: PageProps<"/modulos/[slug]">["pa
             </span>
             <span className="block text-3xl font-bold leading-tight">{nextLesson.menuLabel}</span>
           </span>
-          <span className="inline-flex h-12 items-center gap-2 rounded-xl bg-owl px-5 font-bold text-ink">
+          <span className="inline-flex h-12 items-center gap-2 rounded-xl bg-owl px-5 font-bold text-on-owl">
             Abrir aula <ArrowRight className="size-5" aria-hidden />
           </span>
         </Link>
@@ -103,7 +105,6 @@ async function ModuleView({ params }: { params: PageProps<"/modulos/[slug]">["pa
         <LineTabsList>
           <LineTab value="guia">Guia</LineTab>
           <LineTab value="resumos">Resumos</LineTab>
-          <LineTab value="anotacoes">Minhas anotações{m.notes.length > 0 && ` (${m.notes.length})`}</LineTab>
           <LineTab value="questoes">Questões{m.logs.length > 0 && ` (${m.totals.total})`}</LineTab>
         </LineTabsList>
 
@@ -111,7 +112,6 @@ async function ModuleView({ params }: { params: PageProps<"/modulos/[slug]">["pa
           {guideBefore.trim() && <Markdown className="prose-cards">{guideBefore.replace(/\n---\s*$/, "")}</Markdown>}
           <TopicChecklist
             sections={m.sections}
-            weight={m.weight}
             topics={m.topics.map((t) => ({ id: t.id, text: t.text, sectionId: t.sectionId, parentId: t.parentId, checked: t.checked, href: lessonHref.get(t.id) }))}
           />
           {guideAfter.trim() && <Markdown>{guideAfter}</Markdown>}
@@ -121,12 +121,8 @@ async function ModuleView({ params }: { params: PageProps<"/modulos/[slug]">["pa
           {m.summaryMd.trim() ? <SummaryView md={m.summaryMd} /> : <Empty>Este módulo ainda não tem resumos no repositório.</Empty>}
         </TabsContent>
 
-        <TabsContent value="anotacoes" className="text-base">
-          <NotesTab notes={m.notes} />
-        </TabsContent>
-
         <TabsContent value="questoes" className="text-base">
-          <QuestionsTab logs={m.logs} openErrors={m.openErrors} />
+          <QuestionsTab logs={m.logs} />
         </TabsContent>
       </Tabs>
     </>
@@ -137,56 +133,33 @@ function Empty({ children }: { children: React.ReactNode }) {
   return <p className="max-w-xl rounded-2xl border-2 border-dashed border-hairline p-6 text-muted-foreground">{children}</p>;
 }
 
-function NotesTab({ notes }: { notes: ModuleDetail["notes"] }) {
-  if (notes.length === 0) {
-    return <Empty>Suas anotações ligadas a este módulo aparecem aqui. Crie no Mundinho, na aba Anotações.</Empty>;
-  }
-  return (
-    <ul className="grid gap-4">
-      {notes.map((n) => (
-        <li key={n.id} className="rounded-2xl border-2 border-hairline p-5">
-          <h3 className="text-xl font-bold">{n.title}</h3>
-          {n.topic && (
-            <p className="mt-0.5 text-sm text-muted-foreground">
-              Tópico: <InlineMarkdown>{n.topic.text}</InlineMarkdown>
-            </p>
-          )}
-          {n.bodyMd.trim() && <Markdown className="mt-3">{n.bodyMd}</Markdown>}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function QuestionsTab({ logs, openErrors }: { logs: ModuleDetail["logs"]; openErrors: number }) {
+function QuestionsTab({ logs }: { logs: ModuleDetail["logs"] }) {
   if (logs.length === 0) {
     return <Empty>Nenhuma questão registrada neste módulo. Depois de resolver questões, use o botão Registrar questões.</Empty>;
   }
   return (
     <div className="grid gap-4">
-      {openErrors > 0 && (
-        <p className="text-sm">
-          Você tem <strong className="font-semibold">{openErrors} {openErrors === 1 ? "erro" : "erros"}</strong> deste módulo para revisar no caderno de erros.
-        </p>
-      )}
       <ul className="divide-y-2 divide-hairline border-y-2 border-hairline">
         {logs.map((l) => {
           const pct = Math.round((l.correct / l.total) * 100);
           return (
-            <li key={l.id} className="grid grid-cols-[auto_1fr_auto] items-baseline gap-x-4 py-3">
+            <li key={l.id} className="grid grid-cols-[auto_1fr_auto_auto] items-center gap-x-4 py-3">
               <span className="text-sm tabular-nums text-muted-foreground">
                 {l.date.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", timeZone: "UTC" })}
               </span>
               <span className="min-w-0">
                 {l.topic ? <InlineMarkdown>{l.topic.text.slice(0, 120)}</InlineMarkdown> : "Módulo inteiro"}
                 {l.source && <span className="text-muted-foreground"> ({l.source})</span>}
-                {l._count.errors > 0 && (
-                  <span className="text-muted-foreground"> · {l._count.errors} {l._count.errors === 1 ? "erro anotado" : "erros anotados"}</span>
-                )}
               </span>
               <span className="text-lg font-bold tabular-nums">
                 {l.correct}/{l.total} <span className="text-muted-foreground">{pct}%</span>
               </span>
+              <ConfirmDelete
+                label={`Apagar registro de ${l.correct} de ${l.total} questões`}
+                title="Apagar este registro?"
+                description="As questões dele saem das suas estatísticas."
+                action={deleteQuestionLog.bind(null, l.id)}
+              />
             </li>
           );
         })}

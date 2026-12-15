@@ -7,7 +7,7 @@ export default function NotFound() {
       <h1 className="text-4xl font-bold leading-tight">Página não encontrada</h1>
       <p className="text-muted-foreground">Esse endereço não existe ou o módulo mudou de nome no edital.</p>
       <Button asChild className="justify-self-center">
-        <Link href="/">Voltar ao Mundinho</Link>
+        <Link href="/">Voltar aos módulos</Link>
       </Button>
     </div>
   );

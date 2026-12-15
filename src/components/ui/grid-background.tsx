@@ -16,7 +16,7 @@ export function GridBackground({ className }: { className?: string }) {
     >
       <div className="absolute inset-0 bg-[radial-gradient(closest-side,rgb(88_204_2/0.28),rgb(88_204_2/0.08)_55%,transparent)]" />
       {/* Anda exatamente uma célula (40px) por ciclo, então o laço não tem emenda. */}
-      <div className="absolute -inset-10 animate-grid-drift bg-[linear-gradient(to_right,rgb(17_17_17/0.14)_1px,transparent_1px),linear-gradient(to_bottom,rgb(17_17_17/0.14)_1px,transparent_1px)] bg-size-[40px_40px]" />
+      <div className="absolute -inset-10 animate-grid-drift bg-[linear-gradient(to_right,color-mix(in_srgb,var(--tj-ink)_14%,transparent)_1px,transparent_1px),linear-gradient(to_bottom,color-mix(in_srgb,var(--tj-ink)_14%,transparent)_1px,transparent_1px)] bg-size-[40px_40px]" />
     </div>
   )
 }
