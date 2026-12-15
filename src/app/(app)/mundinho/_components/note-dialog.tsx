@@ -9,12 +9,9 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, Di
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import type { MundinhoData } from "@/lib/data";
+import type { ModuleOptions, NoteView } from "@/lib/data";
 
-type Note = MundinhoData["notes"][number];
-type Modules = MundinhoData["modules"];
-
-export function NoteDialog({ note, modules, trigger }: { note?: Note; modules: Modules; trigger: React.ReactNode }) {
+export function NoteDialog({ note, modules, trigger }: { note?: NoteView; modules: ModuleOptions; trigger: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const [dirty, setDirty] = useState(false);
   // Com texto não salvo, só fecha por Cancelar ou pelo X: clique fora e Esc não descartam nada.
@@ -35,7 +32,7 @@ export function NoteDialog({ note, modules, trigger }: { note?: Note; modules: M
   );
 }
 
-function NoteForm({ note, modules, onDirty, onSaved }: { note?: Note; modules: Modules; onDirty: () => void; onSaved: () => void }) {
+function NoteForm({ note, modules, onDirty, onSaved }: { note?: NoteView; modules: ModuleOptions; onDirty: () => void; onSaved: () => void }) {
   const [pending, start] = useTransition();
   const [message, setMessage] = useState<string | null>(null);
   const [moduleId, setModuleId] = useState(note?.moduleId ?? "");

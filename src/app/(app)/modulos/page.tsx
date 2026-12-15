@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { requireUser } from "@/lib/session";
 import { getModulesWithProgress, getQuestionStatsByModule } from "@/lib/data";
+import { PageTitle } from "@/components/page-title";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ModuleGrid } from "./_components/module-grid";
 
@@ -11,9 +12,9 @@ export default function ModulesPage() {
   return (
     <div className="grid gap-8">
       <div className="grid max-w-2xl gap-2">
-        <h1 className="text-[28px] font-semibold leading-[1.14] tracking-[-0.28px]">Módulos do edital</h1>
-        <p className="text-base text-muted-foreground">
-          As 14 matérias do Banestes 2027. Específicos valem o dobro na nota: 50 questões contra 30 de Gerais.
+        <PageTitle>Módulos</PageTitle>
+        <p className="text-lg text-muted-foreground">
+          Escolha uma matéria. Específicos valem o dobro na prova.
         </p>
       </div>
       <Suspense fallback={<GridSkeleton />}>

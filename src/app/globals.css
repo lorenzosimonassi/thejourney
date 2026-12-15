@@ -9,20 +9,14 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
   --font-mono: ui-monospace, "Cascadia Code", Consolas, monospace;
-  --color-navy: var(--tj-navy);
-  --color-navy-mid: var(--tj-navy-mid);
-  --color-blue-bright: var(--tj-blue-bright);
-  --color-primary-pressed: var(--tj-primary-pressed);
-  --color-primary-soft: var(--tj-primary-soft);
-  --color-primary-xsoft: var(--tj-primary-xsoft);
+  --color-owl: var(--tj-owl);
+  --color-owl-pressed: var(--tj-owl-pressed);
+  --color-owl-soft: var(--tj-owl-soft);
+  --color-owl-ink: var(--tj-owl-ink);
   --color-ink: var(--tj-ink);
   --color-mid: var(--tj-mid);
   --color-hairline: var(--tj-hairline);
   --color-surface: var(--tj-surface);
-  --color-success: var(--tj-success);
-  --color-warning: var(--tj-warning);
-  --radius-control: 8px;
-  --radius-chip: 2px;
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -62,23 +56,41 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* Fontes grandes: toda a escala sobe um degrau. Dois pesos: 500 no texto, 800 no resto. */
+@theme {
+  --text-xs: 0.9375rem;
+  --text-sm: 1.0625rem;
+  --text-base: 1.1875rem;
+  --text-lg: 1.3125rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.125rem;
+  --text-4xl: 2.5rem;
+  --text-5xl: 3.25rem;
+  --text-6xl: 4.25rem;
+  --font-weight-normal: 500;
+  --font-weight-medium: 700;
+  --font-weight-semibold: 800;
+  --font-weight-bold: 800;
+
+  --animate-grid-drift: grid-drift 4s linear infinite;
+  @keyframes grid-drift {
+    to { transform: translate(40px, 40px); }
+  }
+}
+
 :root {
-  /* Tokens de coursera.design.md (fornecido pelo usuário) */
-  --tj-primary: #0056d2;
-  --tj-primary-pressed: #0048b0;
-  --tj-primary-soft: #e3eeff;
-  --tj-primary-xsoft: #f0f6ff;
-  --tj-navy: #002761;
-  --tj-navy-mid: #003b8f;
-  --tj-blue-bright: #3587fc;
-  --tj-ink: #0f1114;
-  --tj-muted: #5b6780;
-  --tj-mid: #8495b0;
-  --tj-hairline: #dae1ed;
-  --tj-surface: #e8eef7;
-  --tj-success: #276a1a;
-  --tj-warning: #a32e00;
-  --tj-error: #d30a28;
+  /* Base: duolingo.design.md, em preto e branco. O verde aparece só em detalhes:
+     progresso, item marcado, aba ativa e a ação principal. Texto verde usa owl-ink (contraste). */
+  --tj-owl: #58cc02;
+  --tj-owl-pressed: #58a700;
+  --tj-owl-soft: #d7ffb8;
+  --tj-owl-ink: #3b7300;
+  --tj-ink: #111111;
+  --tj-muted: #5c5c5c;
+  --tj-mid: #afafaf;
+  --tj-hairline: #e5e5e5;
+  --tj-surface: #f3f3f3;
 
   --background: #ffffff;
   --foreground: var(--tj-ink);
@@ -86,32 +98,32 @@
   --card-foreground: var(--tj-ink);
   --popover: #ffffff;
   --popover-foreground: var(--tj-ink);
-  --primary: var(--tj-primary);
+  --primary: var(--tj-ink);
   --primary-foreground: #ffffff;
   --secondary: var(--tj-surface);
   --secondary-foreground: var(--tj-ink);
   --muted: var(--tj-surface);
   --muted-foreground: var(--tj-muted);
-  --accent: var(--tj-primary-xsoft);
+  --accent: var(--tj-surface);
   --accent-foreground: var(--tj-ink);
-  --destructive: var(--tj-error);
+  --destructive: var(--tj-ink);
   --border: var(--tj-hairline);
   --input: var(--tj-mid);
-  --ring: var(--tj-primary);
-  --chart-1: var(--tj-primary);
-  --chart-2: var(--tj-navy);
-  --chart-3: var(--tj-blue-bright);
+  --ring: var(--tj-ink);
+  --chart-1: var(--tj-owl);
+  --chart-2: var(--tj-ink);
+  --chart-3: var(--tj-muted);
   --chart-4: var(--tj-mid);
   --chart-5: var(--tj-hairline);
-  --radius: 1rem; /* cards 16px; botões e inputs usam 8px explicitamente */
+  --radius: 0.875rem;
   --sidebar: #ffffff;
   --sidebar-foreground: var(--tj-ink);
-  --sidebar-primary: var(--tj-primary);
+  --sidebar-primary: var(--tj-ink);
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: var(--tj-primary-xsoft);
+  --sidebar-accent: var(--tj-surface);
   --sidebar-accent-foreground: var(--tj-ink);
   --sidebar-border: var(--tj-hairline);
-  --sidebar-ring: var(--tj-primary);
+  --sidebar-ring: var(--tj-ink);
 }
 
 
@@ -130,7 +142,7 @@
     @apply font-sans;
   }
   :focus-visible {
-    outline: 2px solid var(--tj-primary);
+    outline: 3px solid var(--tj-ink);
     outline-offset: 2px;
   }
 }
@@ -147,33 +159,46 @@
 /* Conteúdo em Markdown (guias, resumos, anotações) */
 .prose-tj {
   color: var(--tj-ink);
-  font-size: 1rem;
+  font-size: 1.1875rem;
   line-height: 1.6;
-  max-width: 72ch;
 }
 .prose-tj > * + * { margin-top: 0.875rem; }
-.prose-tj h2 { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.1px; line-height: 1.4; margin-top: 2rem; }
-.prose-tj h3 { font-size: 1rem; font-weight: 600; letter-spacing: -0.048px; margin-top: 1.5rem; }
-.prose-tj h4 { font-size: 0.875rem; font-weight: 600; margin-top: 1.25rem; }
-.prose-tj p, .prose-tj li { color: var(--tj-ink); }
+.prose-tj h2 { font-size: 1.75rem; font-weight: 800; line-height: 1.25; margin-top: 2rem; }
+.prose-tj h3 { font-size: 1.375rem; font-weight: 800; margin-top: 1.5rem; }
+.prose-tj h4 { font-size: 1.1875rem; font-weight: 800; margin-top: 1.25rem; }
+.prose-tj p, .prose-tj li { color: var(--tj-ink); overflow-wrap: anywhere; }
 .prose-tj ul { list-style: disc; padding-left: 1.25rem; }
 .prose-tj ol { list-style: decimal; padding-left: 1.25rem; }
 .prose-tj li + li { margin-top: 0.375rem; }
 .prose-tj li > ul, .prose-tj li > ol { margin-top: 0.375rem; }
-.prose-tj a { color: var(--tj-primary); overflow-wrap: anywhere; }
-.prose-tj a:hover { text-decoration: underline; }
-.prose-tj strong { font-weight: 600; }
-.prose-tj hr { border: 0; border-top: 1px solid var(--tj-hairline); margin: 2rem 0; }
-.prose-tj blockquote { border-left: 3px solid var(--tj-primary); background: var(--tj-primary-xsoft); padding: 0.75rem 1rem; border-radius: 0 8px 8px 0; color: var(--tj-ink); }
-.prose-tj code { font-family: var(--font-mono); font-size: 0.875em; background: var(--tj-surface); border-radius: 2px; padding: 0.1em 0.35em; }
-.prose-tj pre { background: #f6f8fb; border: 1px solid var(--tj-hairline); border-radius: 8px; padding: 0.875rem 1rem; overflow-x: auto; font-size: 0.8125rem; line-height: 1.55; }
+.prose-tj a { color: var(--tj-ink); font-weight: 700; text-decoration: underline; text-decoration-color: var(--tj-owl); text-decoration-thickness: 3px; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.prose-tj a:hover { background: var(--tj-owl-soft); }
+.prose-tj strong { font-weight: 800; }
+.prose-tj hr { border: 0; border-top: 2px solid var(--tj-hairline); margin: 2rem 0; }
+.prose-tj blockquote { border-left: 4px solid var(--tj-owl); background: var(--tj-surface); padding: 0.75rem 1rem; border-radius: 0 8px 8px 0; color: var(--tj-ink); }
+.prose-tj code { font-family: var(--font-mono); font-size: 0.875em; background: var(--tj-surface); border-radius: 6px; padding: 0.1em 0.35em; }
+.prose-tj pre { background: var(--tj-surface); border: 2px solid var(--tj-hairline); border-radius: 14px; padding: 0.875rem 1rem; overflow-x: auto; font-size: 1rem; line-height: 1.55; }
+/* sem ligaturas: em prova, === e >= precisam aparecer como são digitados */
+.prose-tj code { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
 .prose-tj pre code { background: none; padding: 0; font-size: inherit; }
-.prose-tj table { width: 100%; border-collapse: collapse; font-size: 0.875rem; display: block; overflow-x: auto; }
-.prose-tj th { text-align: left; font-weight: 600; border-bottom: 1px solid var(--tj-ink); padding: 0.5rem 0.75rem 0.5rem 0; white-space: nowrap; }
+.prose-tj table { width: 100%; border-collapse: collapse; font-size: 1.0625rem; display: block; overflow-x: auto; }
+.prose-tj th { text-align: left; font-weight: 800; border-bottom: 2px solid var(--tj-ink); padding: 0.5rem 0.75rem 0.5rem 0; white-space: nowrap; }
 .prose-tj td { border-bottom: 1px solid var(--tj-hairline); padding: 0.5rem 0.75rem 0.5rem 0; vertical-align: top; }
+/* "Como a banca cobra": cada ponto da lista vira um card */
+.prose-cards > ul, .prose-cards > ol { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; list-style: none; padding-left: 0; }
+.prose-cards > ul > li, .prose-cards > ol > li { margin-top: 0; border: 2px solid var(--tj-hairline); border-radius: 16px; padding: 1.25rem 1.5rem; overflow-wrap: anywhere; }
+@media (min-width: 1280px) {
+  .prose-cards > ul, .prose-cards > ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.prose-callout { font-size: 1.0625rem; line-height: 1.5; overflow-wrap: anywhere; }
+.prose-callout code { background: #fff; }
+.prose-dark, .prose-dark p, .prose-dark li { color: #fff; }
+.prose-dark code { background: rgb(255 255 255 / 0.16); }
+.prose-option { font-size: 1.0625rem; line-height: 1.5; overflow-wrap: anywhere; }
+.prose-option code { background: none; padding: 0; }
 /* realce de sintaxe (highlight.js) em tons da paleta */
-.prose-tj .hljs-keyword, .prose-tj .hljs-built_in { color: var(--tj-navy-mid); font-weight: 600; }
-.prose-tj .hljs-string { color: var(--tj-success); }
+.prose-tj .hljs-keyword, .prose-tj .hljs-built_in { font-weight: 800; }
+.prose-tj .hljs-string { color: var(--tj-owl-ink); }
 .prose-tj .hljs-comment { color: var(--tj-muted); font-style: italic; }
-.prose-tj .hljs-number, .prose-tj .hljs-literal { color: var(--tj-warning); }
-.prose-tj .hljs-title, .prose-tj .hljs-function { color: var(--tj-primary); }
+.prose-tj .hljs-number, .prose-tj .hljs-literal { color: var(--tj-owl-ink); }
+.prose-tj .hljs-title, .prose-tj .hljs-function { font-weight: 700; }

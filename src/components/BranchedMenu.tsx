@@ -98,6 +98,14 @@ const BranchedMenu: React.FC<BranchedMenuProps> = ({
     const first = items.find((it, i) => it.children && toSet(defaultOpen).has(i));
     return first?.children?.[0]?.value ?? '';
   });
+  // Navegação feita fora do menu (botão "próximo", voltar do navegador): acompanha o item e abre a seção dele.
+  const [lastDefault, setLastDefault] = useState(defaultActive);
+  if (defaultActive !== lastDefault) {
+    setLastDefault(defaultActive);
+    setActive(defaultActive);
+    const section = items.findIndex(it => it.children?.some(kid => kid.value === defaultActive));
+    if (section >= 0) setOpen(prev => new Set(prev).add(section));
+  }
   const navRef = useRef<HTMLElement>(null);
   const heads = useRef<(HTMLButtonElement | null)[]>([]);
   const markerRef = useRef<HTMLSpanElement>(null);
@@ -172,7 +180,7 @@ const BranchedMenu: React.FC<BranchedMenuProps> = ({
           '--bm-indent': `${indent}px`,
           '--bm-line-w': lineWidth,
           '--bm-draw': `${drawDuration}ms`,
-          '--bm-muted': `color-mix(in srgb, ${color} 55%, transparent)`,
+          '--bm-muted': `color-mix(in srgb, ${color} 72%, transparent)`,
           '--bm-fold': `${foldDuration}ms`
         } as CSSProperties
       }

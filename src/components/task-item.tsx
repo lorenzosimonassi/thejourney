@@ -19,11 +19,10 @@ export function TaskItem({ task, today }: { task: { id: string; text: string; do
   const late = !!due && !!today && due < today && !done;
   const caption = !today ? "Minha tarefa" : due ? `${formatDay(due)}${late ? " · atrasada" : ""}` : null;
   return (
-    <li className="group flex items-start gap-3 py-3">
+    <li className="group flex items-start gap-4 py-4">
       <Checkbox
         id={id}
         checked={done}
-        className="mt-0.5"
         onCheckedChange={(v) =>
           start(async () => {
             setDone(v === true);
@@ -33,10 +32,10 @@ export function TaskItem({ task, today }: { task: { id: string; text: string; do
         }
       />
       <div className="min-w-0 flex-1">
-        <label htmlFor={id} className={cn("block text-[15px] leading-snug", done && "text-muted-foreground line-through decoration-mid")}>
+        <label htmlFor={id} className={cn("block text-base font-bold leading-snug", done && "text-muted-foreground line-through decoration-mid")}>
           {task.text}
         </label>
-        {caption && <p className={cn("mt-1 text-xs", late ? "text-warning" : "text-muted-foreground")}>{caption}</p>}
+        {caption && <p className={cn("mt-1 text-xs", late ? "font-bold text-ink" : "text-muted-foreground")}>{caption}</p>}
       </div>
       <Button
         variant="ghost"

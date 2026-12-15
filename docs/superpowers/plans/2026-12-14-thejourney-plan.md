@@ -1,7 +1,7 @@
 # The Journey — Plano de implementação
 
 Spec: `docs/superpowers/specs/2026-12-14-thejourney-design.md`
-Visual: tokens de `coursera.design.md` (fornecido pelo usuário) — azul `#0056d2` só para ações/links, navy `#002761` para painéis de destaque, Source Sans 3 (pesos 400/600/700), botões 8px, chips 50px, cards 16px com borda hairline `#dae1ed` sem sombra. Sem nome/logo de terceiros.
+Visual: base em `duolingo.design.md` (fornecido pelo usuário), em preto e branco com detalhes em verde `#58cc02` (progresso, marcado, aba ativa, ação principal). Nunito pesada, fontes grandes, botões com borda 3D, cards separados de 16px. Sem nome, logo ou mascote de terceiros. Tela inicial = Mundinho.
 
 ## Fase 0 — Base
 - Next.js (App Router, TS, Tailwind, src/), shadcn/ui, tokens do design em `globals.css`.

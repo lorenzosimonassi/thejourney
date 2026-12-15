@@ -56,14 +56,14 @@ export function PlanBlockItem({ block, compact = false }: { block: PlanEntry; co
   }
 
   return (
-    <li className={cn("flex items-start gap-3 py-3", block.kind === "MARCO" && "rounded-[8px] bg-primary-xsoft px-3", block.kind === "FOLGA" && "rounded-[8px] bg-surface px-3")}>
+    <li className={cn("flex items-start gap-4 py-4", block.kind === "MARCO" && "rounded-xl bg-owl-soft px-4", block.kind === "FOLGA" && "rounded-xl bg-surface px-4")}>
       {checkable ? (
-        <Checkbox id={id} checked={done} onCheckedChange={(v) => toggle(v === true)} className="mt-0.5" />
+        <Checkbox id={id} checked={done} onCheckedChange={(v) => toggle(v === true)} />
       ) : (
-        <span aria-hidden className={cn("mt-1.5 size-2.5 shrink-0 rounded-full", block.kind === "MARCO" ? "bg-primary" : "bg-mid")} />
+        <span aria-hidden className={cn("mt-1.5 size-2.5 shrink-0 rounded-full", block.kind === "MARCO" ? "bg-ink" : "bg-mid")} />
       )}
       <div className="min-w-0 flex-1">
-        <label htmlFor={checkable ? id : undefined} className={cn("block text-[15px] leading-snug", done && "text-muted-foreground line-through decoration-mid")}>
+        <label htmlFor={checkable ? id : undefined} className={cn("block text-base font-bold leading-snug", done && "text-muted-foreground line-through decoration-mid")}>
           {block.title}
         </label>
         {!compact && block.detail && <p className="mt-0.5 text-sm text-muted-foreground">{block.detail}</p>}
@@ -84,8 +84,8 @@ export function PlanBlockItem({ block, compact = false }: { block: PlanEntry; co
               <CalendarArrowUp />
             </Button>
           </PopoverTrigger>
-          <PopoverContent align="end" className="grid w-64 gap-3">
-            <label className="grid gap-1.5 text-sm font-semibold">
+          <PopoverContent align="end" className="grid w-80 gap-4">
+            <label className="grid gap-1.5 text-base font-bold">
               Mover para
               <Input type="date" value={moveTo} onChange={(e) => setMoveTo(e.target.value)} />
             </label>

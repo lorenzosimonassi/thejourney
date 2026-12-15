@@ -7,40 +7,24 @@ import { ConfirmDelete } from "@/components/confirm-delete";
 import { ProgressBar } from "@/components/progress-bar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import type { MundinhoData } from "@/lib/data";
-import { formatDay, formatScore } from "@/lib/format";
+import type { GoalView, ModuleOptions } from "@/lib/data";
+import { formatDay } from "@/lib/format";
 import { GoalDialog } from "./goal-dialog";
+import { progressText } from "./goal-progress";
 
-type Goal = MundinhoData["goals"][number];
-
-function progressText(g: Goal) {
-  switch (g.kind) {
-    case "QUESTIONS":
-      return `${g.current} de ${g.target} questões`;
-    case "TOPICS":
-      return `${g.current} de ${g.target} tópicos${g.module ? ` em ${g.module.code}` : ""}`;
-    case "REVIEWS":
-      return `${g.current} de ${g.target} revisões de erros`;
-    case "MOCK_SCORE": // guardada ×100
-      return `Melhor nota ${formatScore(g.current / 100)} de ${formatScore(g.target / 100)}`;
-    case "MANUAL":
-      return `${g.current} de ${g.target}`;
-  }
-}
-
-function deadlineText(g: Goal, today: string) {
+function deadlineText(g: GoalView, today: string) {
   if (!g.deadline || g.completed) return null;
   return g.deadline < today ? `prazo era ${formatDay(g.deadline)}` : `até ${formatDay(g.deadline)}`;
 }
 
-export function GoalsTab({ goals, modules, today }: { goals: Goal[]; modules: MundinhoData["modules"]; today: string }) {
+export function GoalList({ goals, modules, today }: { goals: GoalView[]; modules: ModuleOptions; today: string }) {
   return (
-    <div className="grid gap-4">
+    <div className="grid gap-6">
       <GoalDialog modules={modules} />
       {goals.length === 0 ? (
         <p className="py-4 text-muted-foreground">Nenhuma meta ainda. As de questões, tópicos, revisões e nota avançam sozinhas.</p>
       ) : (
-        <ul className="divide-y divide-hairline border-t border-hairline">
+        <ul className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2 2xl:grid-cols-3">
           {goals.map((g) => <GoalRow key={g.id} goal={g} today={today} />)}
         </ul>
       )}
@@ -48,17 +32,17 @@ export function GoalsTab({ goals, modules, today }: { goals: Goal[]; modules: Mu
   );
 }
 
-function GoalRow({ goal: g, today }: { goal: Goal; today: string }) {
+function GoalRow({ goal: g, today }: { goal: GoalView; today: string }) {
   const deadline = deadlineText(g, today);
   return (
-    <li className="grid gap-3 py-4">
+    <li className="grid gap-4 rounded-2xl border-2 border-hairline p-5">
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
-          <h3 className="font-semibold leading-snug [overflow-wrap:anywhere]">{g.title}</h3>
-          <p className="mt-1 text-sm tabular-nums text-muted-foreground">
+          <h2 className="text-xl font-bold leading-snug [overflow-wrap:anywhere]">{g.title}</h2>
+          <p className="mt-1 text-base tabular-nums text-muted-foreground">
             {progressText(g)}
             {deadline && ` · ${deadline}`}
-            {g.completed && <span className="font-semibold text-success"> · Concluída</span>}
+            {g.completed && <span className="font-bold text-owl-ink"> · Concluída</span>}
           </p>
         </div>
         <ConfirmDelete
@@ -68,13 +52,13 @@ function GoalRow({ goal: g, today }: { goal: Goal; today: string }) {
           action={() => deleteGoal(g.id)}
         />
       </div>
-      <ProgressBar value={g.pct} label={`Progresso da meta ${g.title}`} className="h-1.5" />
+      <ProgressBar value={g.pct} label={`Progresso da meta ${g.title}`} />
       {g.kind === "MANUAL" && <ManualValue goal={g} />}
     </li>
   );
 }
 
-function ManualValue({ goal: g }: { goal: Goal }) {
+function ManualValue({ goal: g }: { goal: GoalView }) {
   const [pending, start] = useTransition();
   function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -85,7 +69,7 @@ function ManualValue({ goal: g }: { goal: Goal }) {
     });
   }
   return (
-    <form onSubmit={submit} className="flex gap-2">
+    <form onSubmit={submit} className="flex gap-3">
       <Input
         key={g.current}
         name="value"
@@ -96,7 +80,7 @@ function ManualValue({ goal: g }: { goal: Goal }) {
         required
         defaultValue={g.current}
         aria-label={`Valor atual da meta ${g.title}`}
-        className="w-24"
+        className="w-32"
       />
       <Button type="submit" variant="outline" disabled={pending}>Atualizar</Button>
     </form>

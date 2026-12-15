@@ -39,7 +39,7 @@ export function AddErrorDialog({ modules, defaultModuleId }: { modules: Question
   return (
     <Dialog open={open} onOpenChange={(o) => { setOpen(o); setMessage(null); }}>
       <DialogTrigger asChild>
-        <Button variant="outline" className="justify-self-start"><Plus /> Anotar erro</Button>
+        <Button className="justify-self-start"><Plus /> Anotar erro</Button>
       </DialogTrigger>
       <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>

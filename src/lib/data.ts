@@ -1,9 +1,9 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/lib/db";
+import { quizSchema } from "@/lib/content/lesson";
 import { PLAN_START } from "@/lib/plan/plan-data";
 import {
-  addDays,
   dateToDay,
   dayToDate,
   goalCurrent,
@@ -110,13 +110,6 @@ export async function getPlanForDays(userId: string, from: string, to: string) {
 
 export type PlanEntry = Awaited<ReturnType<typeof getPlanForDays>>[number];
 
-export async function getTasksForDays(userId: string, from: string, to: string) {
-  return db.task.findMany({
-    where: { userId, dueDate: { gte: dayToDate(from), lte: dayToDate(to) } },
-    orderBy: [{ doneAt: { sort: "asc", nulls: "first" } }, { createdAt: "asc" }],
-  });
-}
-
 export async function getGoalsWithProgress(userId: string) {
   const goals = await db.goal.findMany({
     where: { userId },
@@ -194,6 +187,60 @@ export async function getModuleDetail(slug: string, userId: string) {
 }
 
 export type ModuleDetail = NonNullable<Awaited<ReturnType<typeof getModuleDetail>>>;
+
+/** Tópicos do módulo que têm aula, por seção, com o que a pessoa já marcou como entendido. */
+export async function getLessonNav(slug: string, userId: string) {
+  const mod = await db.module.findUnique({
+    where: { slug },
+    select: {
+      code: true,
+      name: true,
+      topics: {
+        where: { archived: false, lesson: { isNot: null } },
+        orderBy: { order: "asc" },
+        select: {
+          id: true,
+          section: { select: { title: true } },
+          lesson: { select: { slug: true, menuLabel: true } },
+          progress: { where: { userId }, select: { checkedAt: true } },
+        },
+      },
+    },
+  });
+  if (!mod) return null;
+  const lessons = mod.topics.flatMap((t) =>
+    t.lesson ? [{ topicId: t.id, section: t.section?.title ?? "Conteúdos", ...t.lesson, done: t.progress.length > 0 }] : [],
+  );
+  return { code: mod.code, name: mod.name, lessons };
+}
+
+export type LessonNavItem = NonNullable<Awaited<ReturnType<typeof getLessonNav>>>["lessons"][number];
+
+/** Origem usada no registro automático das questões respondidas no fim da aula. */
+export const LESSON_SOURCE = "Questões da aula";
+
+export async function getLesson(moduleSlug: string, lessonSlug: string, userId: string) {
+  const topic = await db.topic.findFirst({
+    where: { archived: false, module: { slug: moduleSlug }, lesson: { slug: lessonSlug } },
+    select: {
+      id: true,
+      text: true,
+      lesson: true,
+      progress: { where: { userId }, select: { checkedAt: true } },
+      questionLogs: { where: { userId, source: LESSON_SOURCE }, select: { total: true, correct: true }, take: 1 },
+    },
+  });
+  if (!topic?.lesson) return null;
+  return {
+    topicId: topic.id,
+    syllabus: topic.text,
+    title: topic.lesson.title,
+    bodyMd: topic.lesson.bodyMd,
+    quiz: quizSchema.parse(topic.lesson.quiz),
+    understood: topic.progress.length > 0,
+    firstResult: topic.questionLogs[0] ?? null,
+  };
+}
 
 /** Lista de módulos para navegação (conteúdo, igual para todos): em cache, muda só na importação. */
 export async function getModuleNav() {
@@ -273,48 +320,51 @@ export async function getMockExamsPage(userId: string) {
 
 export type MockExamsPageData = Awaited<ReturnType<typeof getMockExamsPage>>;
 
-/** Mundinho: semana do plano, tarefas, metas e anotações do usuário. */
-export async function getMundinho(userId: string, week: string) {
-  const [blocks, tasks, goals, notes, modules] = await Promise.all([
-    getPlanForDays(userId, week, addDays(week, 6)),
-    db.task.findMany({
-      where: { userId },
-      orderBy: [{ doneAt: { sort: "desc", nulls: "first" } }, { dueDate: { sort: "asc", nulls: "last" } }, { createdAt: "asc" }],
-    }),
-    getGoalsWithProgress(userId),
-    db.note.findMany({
-      where: { userId },
-      orderBy: { updatedAt: "desc" },
-      include: { module: { select: { code: true } }, topic: { select: { text: true } } },
-    }),
-    getModuleOptions(),
-  ]);
-  return {
-    blocks,
-    tasks: tasks.map((t) => ({ id: t.id, text: t.text, doneAt: t.doneAt, dueDate: t.dueDate })),
-    goals: goals.map((g) => ({
-      id: g.id,
-      title: g.title,
-      kind: g.kind,
-      target: g.target,
-      current: g.current,
-      pct: g.pct,
-      completed: !!g.completedAt,
-      deadline: g.deadline ? dateToDay(g.deadline) : null,
-      module: g.module,
-    })),
-    notes: notes.map((n) => ({
-      id: n.id,
-      title: n.title,
-      bodyMd: n.bodyMd,
-      moduleId: n.moduleId,
-      topicId: n.topicId,
-      moduleCode: n.module?.code ?? null,
-      topic: n.topic?.text ?? null,
-      updatedDay: isoDay(n.updatedAt),
-    })),
-    modules,
-  };
+// ───────────── Mundinho ─────────────
+
+/** Tarefas: abertas primeiro (as de prazo mais próximo no topo), depois as concluídas mais recentes. */
+export async function getTasks(userId: string) {
+  return db.task.findMany({
+    where: { userId },
+    orderBy: [{ doneAt: { sort: "desc", nulls: "first" } }, { dueDate: { sort: "asc", nulls: "last" } }, { createdAt: "asc" }],
+    select: { id: true, text: true, doneAt: true, dueDate: true },
+  });
 }
 
-export type MundinhoData = Awaited<ReturnType<typeof getMundinho>>;
+export async function getGoals(userId: string) {
+  const goals = await getGoalsWithProgress(userId);
+  return goals.map((g) => ({
+    id: g.id,
+    title: g.title,
+    kind: g.kind,
+    target: g.target,
+    current: g.current,
+    pct: g.pct,
+    completed: !!g.completedAt,
+    deadline: g.deadline ? dateToDay(g.deadline) : null,
+    module: g.module,
+  }));
+}
+
+export async function getNotes(userId: string) {
+  const notes = await db.note.findMany({
+    where: { userId },
+    orderBy: { updatedAt: "desc" },
+    include: { module: { select: { code: true } }, topic: { select: { text: true } } },
+  });
+  return notes.map((n) => ({
+    id: n.id,
+    title: n.title,
+    bodyMd: n.bodyMd,
+    moduleId: n.moduleId,
+    topicId: n.topicId,
+    moduleCode: n.module?.code ?? null,
+    topic: n.topic?.text ?? null,
+    updatedDay: isoDay(n.updatedAt),
+  }));
+}
+
+export type TaskView = Awaited<ReturnType<typeof getTasks>>[number];
+export type GoalView = Awaited<ReturnType<typeof getGoals>>[number];
+export type NoteView = Awaited<ReturnType<typeof getNotes>>[number];
+export type ModuleOptions = Awaited<ReturnType<typeof getModuleOptions>>;

@@ -24,7 +24,7 @@ export function ErrorList({ errors, today }: { errors: ErrorItem[]; today: strin
     return <p className="py-8 text-muted-foreground">Nenhum erro anotado. Quando errar uma questão, escreva aqui a regra que faria você acertar.</p>;
   }
   return (
-    <ul className="divide-y divide-hairline border-t border-hairline">
+    <ul className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2 2xl:grid-cols-3">
       {errors.map((e) => <ErrorRow key={e.id} error={e} today={today} />)}
     </ul>
   );
@@ -43,11 +43,11 @@ function ErrorRow({ error: e, today }: { error: ErrorItem; today: string }) {
   }
 
   return (
-    <li className="grid gap-2 py-4">
+    <li className="grid gap-4 rounded-2xl border-2 border-hairline p-5">
       <div className="flex items-start gap-3">
         <ModuleTag code={e.module.code} className="mt-0.5 shrink-0" />
         <div className="min-w-0 flex-1">
-          <h3 className="font-semibold leading-snug [overflow-wrap:anywhere]">{e.subject}</h3>
+          <h3 className="text-xl font-bold leading-snug [overflow-wrap:anywhere]">{e.subject}</h3>
           <p className="mt-1 whitespace-pre-line [overflow-wrap:anywhere]">{e.rule}</p>
         </div>
         <ConfirmDelete

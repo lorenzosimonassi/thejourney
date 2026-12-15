@@ -15,25 +15,25 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
     <>
       <a
         href="#conteudo"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-[8px] focus:bg-white focus:px-4 focus:py-2"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-white focus:px-4 focus:py-2"
       >
         Pular para o conteúdo
       </a>
-      <header className="sticky top-0 z-40 border-b border-hairline bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
-        <div className="mx-auto flex h-16 max-w-screen-2xl items-center gap-4 px-4 md:px-8 xl:px-12">
-          <Link href="/" className="flex items-center gap-2 text-lg font-bold tracking-[-0.2px] text-navy">
+      <header className="sticky top-0 z-40 border-b-2 border-hairline bg-white">
+        <div className="mx-auto flex h-20 max-w-[1800px] items-center justify-between gap-4 xl:grid xl:grid-cols-[1fr_auto_1fr] px-4 md:px-8 2xl:px-12">
+          <Link href="/" className="flex items-center gap-2 text-xl font-bold leading-none tracking-tight">
             <JourneyMark />
             The Journey
           </Link>
           <DesktopNav />
-          <div className="ml-auto flex items-center gap-3">
+          <div className="flex items-center justify-end gap-3">
             <Suspense fallback={<HeaderUserSkeleton />}>
               <HeaderUser />
             </Suspense>
           </div>
         </div>
       </header>
-      <main id="conteudo" className="mx-auto w-full max-w-screen-2xl flex-1 px-4 pb-28 pt-6 md:px-8 xl:px-12 md:pb-16 md:pt-10">
+      <main id="conteudo" className="mx-auto w-full max-w-[1800px] flex-1 px-4 pb-32 pt-8 md:px-8 2xl:px-12 lg:pt-12 xl:pb-20">
         {children}
       </main>
       <MobileNav />
@@ -41,24 +41,17 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
   );
 }
 
-/** Parte do cabeçalho que depende do usuário: nível, registrar questões e conta. */
+/** Parte do cabeçalho que depende do usuário: registrar questões e conta. */
 async function HeaderUser() {
   const user = await requireUser();
   const [stats, modules] = await Promise.all([getStats(user.id), getModuleOptions()]);
   const { level } = stats;
   return (
     <>
-      <span
-        className="hidden items-center gap-2 rounded-full border border-hairline px-3 py-1 text-sm sm:flex"
-        title={`Faltam ${level.toNext} XP para o nível ${level.level + 1}`}
-      >
-        <span className="font-semibold text-navy">Nível {level.level}</span>
-        <span className="tabular-nums text-muted-foreground">{level.xp} XP</span>
-      </span>
       <LogQuestionsDialog
         modules={modules}
         trigger={
-          <Button>
+          <Button variant="go">
             <Plus />
             <span className="hidden sm:inline">Registrar questões</span>
             <span className="sm:hidden">Questões</span>
@@ -74,9 +67,8 @@ async function HeaderUser() {
 function HeaderUserSkeleton() {
   return (
     <>
-      <Skeleton className="hidden h-8 w-32 rounded-full sm:block" />
-      <Skeleton className="h-9 w-24 rounded-[8px] sm:w-44" />
-      <Skeleton className="size-9 rounded-full" />
+      <Skeleton className="h-12 w-32 rounded-2xl sm:w-60" />
+      <Skeleton className="size-12 rounded-full" />
     </>
   );
 }
@@ -84,10 +76,10 @@ function HeaderUserSkeleton() {
 function JourneyMark() {
   // Trilha com marcos: o caminho até a prova.
   return (
-    <svg viewBox="0 0 24 24" className="size-6" aria-hidden>
-      <path d="M3 18c4 0 4-6 9-6s5-6 9-6" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" />
-      <circle cx="3" cy="18" r="2" fill="#0056d2" />
-      <circle cx="21" cy="6" r="2.5" fill="#0056d2" />
+    <svg viewBox="0 0 24 24" className="hidden size-8 sm:block" aria-hidden>
+      <path d="M3 18c4 0 4-6 9-6s5-6 9-6" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+      <circle cx="3" cy="18" r="2" fill="#58cc02" />
+      <circle cx="21" cy="6" r="2.5" fill="#58cc02" />
     </svg>
   );
 }

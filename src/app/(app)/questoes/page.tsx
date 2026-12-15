@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { requireUser } from "@/lib/session";
 import { getQuestionsPage } from "@/lib/data";
 import { isoDay } from "@/lib/rules";
+import { PageTitle } from "@/components/page-title";
 import { Skeleton } from "@/components/ui/skeleton";
 import { QuestionsView } from "./_components/questions-view";
 
@@ -10,8 +11,8 @@ export const metadata: Metadata = { title: "Questões" };
 
 export default function QuestionsPage() {
   return (
-    <div className="mx-auto grid w-full max-w-3xl gap-6">
-      <h1 className="text-[28px] font-semibold leading-[1.14] tracking-[-0.28px]">Questões</h1>
+    <div className="grid w-full grid-cols-1 gap-8">
+      <PageTitle>Questões</PageTitle>
       <Suspense fallback={<QuestionsSkeleton />}>
         <Questions />
       </Suspense>

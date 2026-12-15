@@ -17,7 +17,7 @@ export function LogMockDialog({ today, next }: { today: string; next: string }) 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline"><Plus /> Registrar simulado</Button>
+        <Button><Plus /> Registrar simulado</Button>
       </DialogTrigger>
       <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
@@ -103,8 +103,8 @@ function MockForm({ today, next, onSaved }: { today: string; next: string; onSav
           <Input id="me-specific" type="number" inputMode="numeric" min={0} max={SPECIFIC_TOTAL} required value={specific} onChange={(e) => setSpecific(e.target.value)} />
         </div>
       </div>
-      <p aria-live="polite" className="text-sm text-muted-foreground">
-        Nota: <span className="font-semibold tabular-nums text-ink">{score === null ? "–" : formatScore(score)}</span>
+      <p aria-live="polite" className="text-xl font-bold">
+        Nota: <span className="text-4xl tabular-nums">{score === null ? "–" : formatScore(score)}</span>
       </p>
       <div className="grid gap-1.5">
         <Label htmlFor="me-duration">Tempo em minutos <span className="font-normal text-muted-foreground">(opcional)</span></Label>

@@ -52,12 +52,12 @@ function Menu({ modules, onPicked }: { modules: NavModule[]; onPicked?: () => vo
         onPicked?.();
         if (slug !== current) router.push(`/modulos/${slug}`);
       }}
-      color="#0f1114"
-      accentColor="#0056d2"
-      lineColor="#dae1ed"
-      width={260}
-      fontSize={15}
-      rowHeight={36}
+      color="#111111"
+      accentColor="#111111"
+      lineColor="#e5e5e5"
+      width={280}
+      fontSize={17}
+      rowHeight={44}
       className="[&_button:focus-visible]:rounded-[4px] [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-primary"
     />
   );
@@ -69,9 +69,9 @@ export function ModuleSwitcher({ modules }: { modules: NavModule[] }) {
   return (
     <>
       <aside aria-label="Trocar de módulo" className="hidden lg:block">
-        <div className="sticky top-24">
+        <div className="sticky top-28">
           {/* O módulo atual vem da URL, que só existe na requisição. */}
-          <Suspense fallback={<Skeleton className="h-[432px] w-full" />}>
+          <Suspense fallback={<Skeleton className="h-[528px] w-full" />}>
             <Menu modules={modules} />
           </Suspense>
         </div>
@@ -83,7 +83,7 @@ export function ModuleSwitcher({ modules }: { modules: NavModule[] }) {
               <ListTree /> Trocar módulo
             </Button>
           </SheetTrigger>
-          <SheetContent side="left" className="w-[300px] overflow-y-auto">
+          <SheetContent side="left" className="w-[330px] overflow-y-auto">
             <SheetHeader>
               <SheetTitle>Módulos</SheetTitle>
               <SheetDescription>Escolha a matéria para estudar.</SheetDescription>

@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import type { MundinhoData } from "@/lib/data";
+import type { ModuleOptions } from "@/lib/data";
 import { XP, type GoalKind } from "@/lib/rules";
 
 const KINDS: { value: GoalKind; label: string; target: string }[] = [
@@ -20,12 +20,12 @@ const KINDS: { value: GoalKind; label: string; target: string }[] = [
   { value: "MANUAL", label: "Outra, atualizada por mim", target: "Alvo" },
 ];
 
-export function GoalDialog({ modules }: { modules: MundinhoData["modules"] }) {
+export function GoalDialog({ modules }: { modules: ModuleOptions }) {
   const [open, setOpen] = useState(false);
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline" className="justify-self-start"><Plus /> Nova meta</Button>
+        <Button className="justify-self-start"><Plus /> Nova meta</Button>
       </DialogTrigger>
       <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
@@ -38,7 +38,7 @@ export function GoalDialog({ modules }: { modules: MundinhoData["modules"] }) {
   );
 }
 
-function GoalForm({ modules, onSaved }: { modules: MundinhoData["modules"]; onSaved: () => void }) {
+function GoalForm({ modules, onSaved }: { modules: ModuleOptions; onSaved: () => void }) {
   const [pending, start] = useTransition();
   const [message, setMessage] = useState<string | null>(null);
   const [kind, setKind] = useState<GoalKind>("QUESTIONS");

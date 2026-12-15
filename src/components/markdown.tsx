@@ -34,10 +34,10 @@ export function InlineMarkdown({ children }: { children: string }) {
       allowedElements={["strong", "em", "code", "a", "del"]}
       unwrapDisallowed
       components={{
-        code: ({ children }) => <code className="rounded-[2px] bg-surface px-1 py-px font-mono text-[0.85em]">{children}</code>,
+        code: ({ children }) => <code className="rounded-md bg-surface px-1 py-px font-mono text-[0.85em]">{children}</code>,
         strong: ({ children }) => <strong className="font-semibold">{children}</strong>,
         a: ({ href, children }) => (
-          <a href={href} target="_blank" rel="noreferrer" className="text-primary hover:underline">
+          <a href={href} target="_blank" rel="noreferrer" className="font-bold underline decoration-owl decoration-2 underline-offset-2">
             {children}
           </a>
         ),

@@ -19,9 +19,9 @@ export function UserMenu({ name, image }: { name: string; image?: string | null 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className="rounded-full" aria-label="Conta">
-        <Avatar className="size-9">
+        <Avatar className="size-12">
           {image && <AvatarImage src={image} alt="" />}
-          <AvatarFallback className="bg-surface text-sm font-semibold text-navy">{initials}</AvatarFallback>
+          <AvatarFallback className="bg-ink text-base font-bold text-white">{initials}</AvatarFallback>
         </Avatar>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-48">

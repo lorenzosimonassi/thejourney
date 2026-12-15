@@ -105,7 +105,7 @@ export function LogQuestionsDialog({
               </NativeSelect>
             </div>
           )}
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             <div className="grid gap-1.5">
               <Label htmlFor="lq-total">Feitas</Label>
               <Input id="lq-total" inputMode="numeric" type="number" min={1} max={500} required value={total} onChange={(e) => setTotal(e.target.value)} />
@@ -124,8 +124,8 @@ export function LogQuestionsDialog({
             <Input id="lq-source" placeholder="Ex.: Qconcursos, PCI – TRT 2022" value={source} onChange={(e) => setSource(e.target.value)} />
           </div>
 
-          <fieldset className="grid gap-3 rounded-2xl border border-hairline p-4">
-            <legend className="px-1 text-sm font-semibold">Caderno de erros</legend>
+          <fieldset className="grid gap-3 rounded-2xl border-2 border-hairline p-4">
+            <legend className="px-1 text-base font-bold">Caderno de erros</legend>
             {errors.length === 0 && (
               <p className="text-sm text-muted-foreground">Errou algo? Escreva em uma ou duas linhas a regra que teria feito você acertar.</p>
             )}

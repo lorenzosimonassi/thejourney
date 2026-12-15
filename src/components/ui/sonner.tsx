@@ -11,7 +11,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
       className="toaster group"
       icons={{
         success: (
-          <CircleCheckIcon className="size-4" />
+          <CircleCheckIcon className="size-6 text-owl-pressed" />
         ),
         info: (
           <InfoIcon className="size-4" />
@@ -32,6 +32,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
           "--normal-text": "var(--popover-foreground)",
           "--normal-border": "var(--border)",
           "--border-radius": "var(--radius)",
+          fontSize: "1.0625rem",
         } as React.CSSProperties
       }
       toastOptions={{

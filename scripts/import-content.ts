@@ -2,6 +2,8 @@
  * Importa o conteúdo do repositório de estudos (submódulo em ./content) para o banco.
  * Uso: npm run import            (usa DATABASE_URL do .env)
  *      npm run import -- ../outro (caminho alternativo do repositório)
+ * Os resumos vêm de ./resumos/<código>.md (ex.: E01.md); sem esse arquivo, usa o do repositório de estudos.
+ * As aulas vêm de ./aulas/<código>/NN-slug.md, ligadas ao tópico pela chave do cabeçalho.
  * Faz upsert por chave estável; tópicos que sumiram são arquivados, nunca apagados.
  */
 import "dotenv/config";
@@ -9,6 +11,7 @@ import { readdirSync, readFileSync, existsSync } from "node:fs";
 import path from "node:path";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
+import { parseLesson } from "../src/lib/content/lesson";
 import { parseModule, type BlockKind, type ParsedModule } from "../src/lib/content/parse";
 
 const root = path.resolve(process.argv[2] ?? "content");
@@ -27,7 +30,10 @@ function readModules(): ParsedModule[] {
       const guide = readFileSync(path.join(base, folder, "GUIA_DE_ESTUDOS.md"), "utf8");
       const summaryPath = path.join(base, folder, "RESUMOS_E_ANOTACOES.md");
       const summary = existsSync(summaryPath) ? readFileSync(summaryPath, "utf8") : "";
-      out.push(parseModule({ block, folder, order: order++, guide, summary }));
+      const parsed = parseModule({ block, folder, order: order++, guide, summary });
+      const ownSummary = path.resolve("resumos", `${parsed.code}.md`);
+      if (existsSync(ownSummary)) parsed.summaryMd = readFileSync(ownSummary, "utf8").replace(/\r\n/g, "\n");
+      out.push(parsed);
     }
   }
   return out;
@@ -36,7 +42,7 @@ function readModules(): ParsedModule[] {
 async function main() {
   const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
   const modules = readModules();
-  const report = { created: 0, updated: 0, archived: 0, restored: 0, archivedList: [] as string[] };
+  const report = { created: 0, updated: 0, archived: 0, restored: 0, lessons: 0, archivedList: [] as string[] };
 
   for (const m of modules) {
     const mod = await db.module.upsert({
@@ -97,12 +103,26 @@ async function main() {
         report.archivedList.push(`${m.code}: ${t.text}`);
       }
     }
+    const lessonDir = path.resolve("aulas", m.code);
+    const lessons = existsSync(lessonDir)
+      ? readdirSync(lessonDir).filter((f) => f.endsWith(".md")).sort().map((f) => parseLesson(f, readFileSync(path.join(lessonDir, f), "utf8")))
+      : [];
+    const lessonTopicIds: string[] = [];
+    for (const { topicKey, ...lesson } of lessons) {
+      const topicId = idByKey.get(topicKey);
+      if (!topicId) throw new Error(`${m.code}: a aula "${lesson.slug}" aponta para um tópico que não existe (${topicKey})`);
+      lessonTopicIds.push(topicId);
+      await db.lesson.upsert({ where: { topicId }, create: { topicId, ...lesson }, update: lesson });
+    }
+    await db.lesson.deleteMany({ where: { topic: { moduleId: mod.id }, topicId: { notIn: lessonTopicIds } } });
+    report.lessons += lessons.length;
+
     console.log(`✔ ${m.code} ${m.name} — ${m.topics.length} tópicos`);
   }
 
   console.log(
     `\nResumo: ${modules.length} módulos · ${report.created} criados · ${report.updated} atualizados · ` +
-      `${report.restored} restaurados · ${report.archived} arquivados`,
+      `${report.restored} restaurados · ${report.archived} arquivados · ${report.lessons} aulas`,
   );
   if (report.archivedList.length) {
     console.log("\nArquivados (confira se não foi só uma edição de texto — o progresso neles fica guardado):");

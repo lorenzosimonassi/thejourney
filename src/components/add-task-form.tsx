@@ -13,7 +13,7 @@ export function AddTaskForm({ defaultDay, withDate = false }: { defaultDay?: str
   return (
     <form
       ref={ref}
-      className="flex flex-wrap gap-2"
+      className="flex flex-wrap gap-3"
       action={(fd) =>
         start(async () => {
           const r = await createTask({ text: String(fd.get("text") ?? ""), dueDate: (fd.get("dueDate") as string) || defaultDay || null });

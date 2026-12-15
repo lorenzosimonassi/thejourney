@@ -6,7 +6,8 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/session";
 import { dayToDate, goalCurrent, isoDay, type GoalKind } from "@/lib/rules";
-import { getStats } from "@/lib/data";
+import { getStats, LESSON_SOURCE } from "@/lib/data";
+import { LETTERS, quizSchema } from "@/lib/content/lesson";
 
 export type ActionResult = { ok: true } | { ok: false; error: string };
 
@@ -57,6 +58,41 @@ export async function toggleTopic(topicId: string, checked: boolean): Promise<Ac
     } else {
       await db.topicProgress.deleteMany({ where: { userId: user.id, topicId } });
     }
+    await syncGoals(user.id);
+    refresh();
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/**
+ * Corrige as questões do fim da aula. Só a primeira vez entra nas estatísticas:
+ * refazer é treino e não infla o acerto nem o XP.
+ */
+export async function submitQuiz(topicId: string, answers: string[]): Promise<ActionResult> {
+  try {
+    const user = await requireUser();
+    const v = z.object({ topicId: z.string().min(1), answers: z.array(z.enum(LETTERS)) }).parse({ topicId, answers });
+    const topic = await db.topic.findUnique({
+      where: { id: v.topicId },
+      select: { moduleId: true, lesson: { select: { quiz: true } }, progress: { where: { userId: user.id } } },
+    });
+    if (!topic?.lesson) return { ok: false, error: "Aula não encontrada" };
+    if (!topic.progress.length) return { ok: false, error: "Marque que entendeu o conteúdo antes de responder" };
+    const quiz = quizSchema.parse(topic.lesson.quiz);
+    if (v.answers.length !== quiz.length) return { ok: false, error: "Responda todas as questões" };
+    const where = { userId: user.id, topicId: v.topicId, source: LESSON_SOURCE };
+    if (await db.questionLog.findFirst({ where, select: { id: true } })) return { ok: true };
+    await db.questionLog.create({
+      data: {
+        ...where,
+        moduleId: topic.moduleId,
+        date: dayToDate(isoDay()),
+        total: quiz.length,
+        correct: quiz.filter((q, i) => q.answer === v.answers[i]).length,
+      },
+    });
     await syncGoals(user.id);
     refresh();
     return { ok: true };

@@ -24,17 +24,17 @@ export function QuestionsView({ modules, logs, errors, today }: QuestionsPageDat
   const toReview = shownErrors.filter((e) => e.reviewCount === 0).length;
 
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-1 gap-6">
       {options.length > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="tabular-nums text-muted-foreground">
+          <p className="text-xl font-bold tabular-nums">
             {total > 0
               ? `${total} ${total === 1 ? "questão" : "questões"}, ${Math.round((correct / total) * 100)}% de acerto`
               : "Nenhuma questão registrada"}
           </p>
           <NativeSelect
             aria-label="Filtrar por módulo"
-            className="w-full sm:w-64"
+            className="w-full sm:w-72"
             value={moduleId}
             onChange={(e) => setSelected(e.target.value)}
           >

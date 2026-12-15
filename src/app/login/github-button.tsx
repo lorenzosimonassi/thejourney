@@ -9,6 +9,7 @@ export function GithubButton() {
   return (
     <Button
       size="lg"
+      variant="go"
       className="w-full"
       disabled={pending}
       onClick={async () => {

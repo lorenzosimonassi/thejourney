@@ -48,8 +48,8 @@ export function ModuleGrid({ modules }: { modules: ModuleCardData[] }) {
               aria-pressed={active}
               onClick={() => setFilter(f.value)}
               className={cn(
-                "h-9 rounded-full px-4 text-sm font-semibold tracking-[0.14px] transition-colors",
-                active ? "bg-navy text-white" : "border border-hairline bg-white text-ink hover:bg-primary-xsoft",
+                "h-12 rounded-full border-2 px-5 text-base font-bold transition-colors",
+                active ? "border-ink bg-ink text-white" : "border-hairline bg-white text-ink hover:bg-surface",
               )}
             >
               {f.label}
@@ -59,11 +59,11 @@ export function ModuleGrid({ modules }: { modules: ModuleCardData[] }) {
       </div>
 
       {shown.length === 0 ? (
-        <p className="rounded-2xl border border-hairline p-8 text-center text-muted-foreground">
+        <p className="rounded-2xl border-2 border-hairline p-8 text-center text-muted-foreground">
           Você marcou todos os tópicos. Hora de focar em questões e revisão.
         </p>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
           {shown.map((m) => (
             <li key={m.id}>
               <ModuleCard m={m} />
@@ -82,7 +82,7 @@ function ModuleCard({ m }: { m: ModuleCardData }) {
   return (
     <Link
       href={`/modulos/${m.slug}`}
-      className="flex h-full flex-col gap-4 rounded-2xl border border-hairline bg-white p-5 transition-colors hover:border-primary focus-visible:border-primary"
+      className="flex h-full flex-col gap-4 rounded-2xl border-2 border-hairline bg-white p-5 transition-colors hover:border-ink focus-visible:border-ink md:p-6"
     >
       <div className="flex items-center justify-between gap-2">
         <ModuleTag code={m.code} />
@@ -91,17 +91,17 @@ function ModuleCard({ m }: { m: ModuleCardData }) {
         </span>
       </div>
       <div className="grid gap-1">
-        <h2 className="text-base font-semibold leading-snug tracking-[-0.048px]">{m.name}</h2>
+        <h2 className="text-2xl font-bold leading-tight [overflow-wrap:anywhere]">{m.name}</h2>
         <p className="text-sm text-muted-foreground">Prioridade {m.priority.charAt(0).toLowerCase() + m.priority.slice(1)}</p>
       </div>
       <div className="mt-auto grid gap-2">
         <div className="flex items-baseline justify-between text-sm">
-          <span className={cn("font-semibold", complete && "text-success")}>
+          <span className={cn("font-bold", complete && "text-owl-ink")}>
             {complete ? "Todos os tópicos marcados" : `${m.done} de ${m.total} tópicos`}
           </span>
           <span className="tabular-nums text-muted-foreground">{Math.round(pct * 100)}%</span>
         </div>
-        <ProgressBar value={pct} label={`${m.name}: ${Math.round(pct * 100)}% dos tópicos`} className="h-1.5" />
+        <ProgressBar value={pct} label={`${m.name}: ${Math.round(pct * 100)}% dos tópicos`} />
         <p className="text-sm text-muted-foreground">
           {accuracy === null ? "Nenhuma questão registrada" : `${m.questions} questões, ${accuracy}% de acerto`}
         </p>

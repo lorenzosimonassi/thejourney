@@ -138,8 +138,22 @@ model Topic {
   progress     TopicProgress[]
   questionLogs QuestionLog[]
   notes        Note[]
+  lesson       Lesson?
 
   @@index([moduleId])
+}
+
+/// Aula em texto de um tópico, com as questões no fim (importada de ./aulas).
+model Lesson {
+  topicId   String @id
+  topic     Topic  @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  slug      String
+  menuLabel String
+  title     String
+  bodyMd    String
+  quiz      Json // LessonQuestion[] (src/lib/content/lesson.ts)
+
+  @@index([slug])
 }
 
 model TopicProgress {
