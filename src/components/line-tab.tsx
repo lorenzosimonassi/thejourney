@@ -13,7 +13,7 @@ export function LineTab({ value, children }: { value: string; children: React.Re
   return (
     <TabsTrigger
       value={value}
-      className="h-14 flex-none px-4 text-lg font-bold text-muted-foreground after:bottom-0! after:h-1! after:rounded-full after:bg-owl focus-visible:border-transparent focus-visible:bg-surface! focus-visible:ring-0 focus-visible:outline-none data-active:text-ink!"
+      className="h-12 flex-none px-4 text-lg font-bold text-muted-foreground after:bottom-0! after:h-1! after:rounded-full after:bg-owl focus-visible:border-transparent focus-visible:bg-surface! focus-visible:ring-0 focus-visible:outline-none data-active:text-ink!"
     >
       {children}
     </TabsTrigger>

@@ -38,9 +38,9 @@ function Menu({ modules, onPicked }: { modules: NavModule[]; onPicked?: () => vo
       color="var(--tj-ink)"
       accentColor="var(--tj-ink)"
       lineColor="var(--tj-hairline)"
-      width={280}
-      fontSize={17}
-      rowHeight={44}
+      width={270}
+      fontSize={15}
+      rowHeight={38}
       className="[&_button:focus-visible]:rounded-[4px] [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-primary"
     />
   );
@@ -52,7 +52,7 @@ export function ModuleSwitcher({ modules }: { modules: NavModule[] }) {
   return (
     <>
       <aside aria-label="Trocar de módulo" className="hidden lg:block">
-        <div className="sticky top-28">
+        <div className="sticky top-22">
           {/* O módulo atual vem da URL, que só existe na requisição. */}
           <Suspense fallback={<Skeleton className="h-[528px] w-full" />}>
             <Menu modules={modules} />

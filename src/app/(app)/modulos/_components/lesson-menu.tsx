@@ -60,9 +60,9 @@ function Menu({ moduleSlug, code, lessons, onPicked }: Props & { onPicked?: () =
         color="var(--tj-ink)"
         accentColor="var(--tj-ink)"
         lineColor="var(--tj-hairline)"
-        width={300}
-        fontSize={17}
-        rowHeight={44}
+        width={270}
+        fontSize={15}
+        rowHeight={38}
         className="[&_button:focus-visible]:rounded-[4px] [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-primary"
       />
     </div>
@@ -75,7 +75,7 @@ export function LessonMenu(props: Props) {
   return (
     <>
       <aside aria-label="Conteúdos do módulo" className="hidden lg:block">
-        <div className="sticky top-28 max-h-[calc(100dvh-8rem)] overflow-y-auto overscroll-contain pb-4">
+        <div className="sticky top-22 max-h-[calc(100dvh-6.5rem)] overflow-y-auto overscroll-contain pb-4">
           <Menu {...props} />
         </div>
       </aside>

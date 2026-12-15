@@ -18,9 +18,9 @@ export function SummaryView({ md }: { md: string }) {
   return (
     <div className="grid grid-cols-1 gap-6">
       {focus && (
-        <section className="rounded-2xl bg-panel p-5 text-white md:p-8">
-          <h2 className="mb-4 flex items-center gap-3 text-3xl font-bold">
-            <Target className="size-8 shrink-0 text-owl" aria-hidden /> O que focar
+        <section className="rounded-2xl bg-panel p-5 text-white md:p-6">
+          <h2 className="mb-4 flex items-center gap-3 text-2xl font-bold">
+            <Target className="size-7 shrink-0 text-owl" aria-hidden /> O que focar
           </h2>
           <Markdown className="prose-dark">{focus.bodyMd}</Markdown>
         </section>
@@ -41,9 +41,9 @@ export function SummaryView({ md }: { md: string }) {
 
 function TopicCard({ section: s }: { section: SummarySection }) {
   return (
-    <section id={s.id} className="scroll-mt-24 rounded-2xl border-2 border-hairline p-5 md:p-8">
-      {s.title && <h2 className="mb-4 text-3xl font-bold leading-tight [overflow-wrap:anywhere]">{s.title}</h2>}
-      <div className={cn("grid grid-cols-1 gap-6", s.callouts.length > 0 && "xl:grid-cols-[minmax(0,1fr)_22rem] xl:gap-8")}>
+    <section id={s.id} className="scroll-mt-20 rounded-2xl border-2 border-hairline p-5 md:p-6">
+      {s.title && <h2 className="mb-4 text-2xl font-bold leading-tight [overflow-wrap:anywhere]">{s.title}</h2>}
+      <div className="grid grid-cols-1 gap-5">
         <Markdown>{s.bodyMd}</Markdown>
         {s.callouts.length > 0 && (
           <div className="grid grid-cols-1 content-start gap-4">

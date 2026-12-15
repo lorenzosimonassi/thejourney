@@ -19,7 +19,7 @@ export function UserMenu({ name, image }: { name: string; image?: string | null 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className="rounded-full" aria-label="Conta">
-        <Avatar className="size-12">
+        <Avatar className="size-10">
           {image && <AvatarImage src={image} alt="" />}
           <AvatarFallback className="bg-ink text-base font-bold text-paper">{initials}</AvatarFallback>
         </Avatar>

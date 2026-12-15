@@ -44,7 +44,7 @@ async function LessonView({ params }: { params: Params }) {
         <p className="text-sm text-muted-foreground">
           {nav.lessons[index].section} · Aula {index + 1} de {nav.lessons.length}
         </p>
-        <h1 className="text-4xl font-bold leading-[1.1] tracking-tight [overflow-wrap:anywhere] md:text-5xl">{lesson.title}</h1>
+        <h1 className="text-3xl font-bold leading-[1.15] tracking-tight [overflow-wrap:anywhere] md:text-4xl">{lesson.title}</h1>
         <p className="text-muted-foreground [overflow-wrap:anywhere]">
           No edital: <InlineMarkdown>{lesson.syllabus}</InlineMarkdown>
         </p>
@@ -54,7 +54,7 @@ async function LessonView({ params }: { params: Params }) {
 
       <Understood topicId={lesson.topicId} understood={lesson.understood} questions={lesson.quiz.length} />
 
-      <section id="questoes" aria-labelledby="quiz-title" className="scroll-mt-24">
+      <section id="questoes" aria-labelledby="quiz-title" className="scroll-mt-20">
         {lesson.understood ? (
           <>
             <h2 id="quiz-title" className="text-3xl font-bold">Perguntas e respostas</h2>
@@ -78,7 +78,7 @@ async function LessonView({ params }: { params: Params }) {
             />
           </>
         ) : (
-          <div className="flex items-center gap-4 rounded-2xl border-2 border-dashed border-mid p-5 text-muted-foreground md:p-8">
+          <div className="flex items-center gap-4 rounded-2xl border-2 border-dashed border-mid p-5 text-muted-foreground md:p-6">
             <Lock className="size-8 shrink-0" aria-hidden />
             <div>
               <h2 id="quiz-title" className="text-2xl font-bold text-ink">Perguntas e respostas</h2>
@@ -90,13 +90,13 @@ async function LessonView({ params }: { params: Params }) {
 
       <nav aria-label="Outras aulas" className="grid gap-4 sm:grid-cols-2">
         {previous ? (
-          <Link href={`/modulos/${slug}/${previous.slug}`} className="flex items-center gap-3 rounded-2xl border-2 border-hairline p-5 hover:bg-surface">
+          <Link href={`/modulos/${slug}/${previous.slug}`} className="flex items-center gap-3 rounded-2xl border-2 border-hairline p-4 hover:bg-surface">
             <ArrowLeft className="size-6 shrink-0" aria-hidden />
             <span><span className="block text-sm text-muted-foreground">Anterior</span><span className="font-bold">{previous.menuLabel}</span></span>
           </Link>
         ) : <span className="hidden sm:block" />}
         {next && (
-          <Link href={`/modulos/${slug}/${next.slug}`} className="flex items-center justify-end gap-3 rounded-2xl border-2 border-hairline p-5 text-right hover:bg-surface">
+          <Link href={`/modulos/${slug}/${next.slug}`} className="flex items-center justify-end gap-3 rounded-2xl border-2 border-hairline p-4 text-right hover:bg-surface">
             <span><span className="block text-sm text-muted-foreground">Próxima</span><span className="font-bold">{next.menuLabel}</span></span>
             <ArrowRight className="size-6 shrink-0" aria-hidden />
           </Link>

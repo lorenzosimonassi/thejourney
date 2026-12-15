@@ -23,7 +23,7 @@ export function Understood({ topicId, understood, questions }: { topicId: string
   return (
     <label
       className={cn(
-        "flex cursor-pointer items-center gap-4 rounded-2xl border-2 p-5 md:p-8",
+        "flex cursor-pointer items-center gap-4 rounded-2xl border-2 p-5 md:p-6",
         checked ? "border-owl bg-owl-soft" : "border-ink hover:bg-surface",
       )}
     >

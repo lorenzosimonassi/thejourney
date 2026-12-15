@@ -7,7 +7,7 @@ import { ModuleSwitcher } from "../_components/module-switcher";
 
 export default function ModuleLayout({ children, params }: LayoutProps<"/modulos/[slug]">) {
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-10">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[270px_minmax(0,1fr)] lg:gap-8">
       <Suspense fallback={<Skeleton className="h-12 w-44 lg:h-[528px] lg:w-full" />}>
         <SideMenu params={params} />
       </Suspense>

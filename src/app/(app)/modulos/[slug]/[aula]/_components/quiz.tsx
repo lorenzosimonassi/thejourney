@@ -61,7 +61,7 @@ export function Quiz({
           onAnswer={() => answer(i)}
         />
       ))}
-      <div className={cn("rounded-2xl p-5 md:p-8", finished ? "bg-panel text-white" : "border-2 border-hairline")} aria-live="polite">
+      <div className={cn("rounded-2xl p-5 md:p-6", finished ? "bg-panel text-white" : "border-2 border-hairline")} aria-live="polite">
         {finished ? (
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
@@ -106,7 +106,7 @@ function QuestionCard({
 }) {
   const right = answered === q.answer;
   return (
-    <fieldset className="min-w-0 rounded-2xl border-2 border-hairline p-5 md:p-8">
+    <fieldset className="min-w-0 rounded-2xl border-2 border-hairline p-5 md:p-6">
       <legend className="sr-only">Questão {number}</legend>
       <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
         <span className="text-2xl font-bold" aria-hidden>Questão {number}</span>

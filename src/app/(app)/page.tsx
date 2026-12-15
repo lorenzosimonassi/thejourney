@@ -51,23 +51,23 @@ function Trail({ modules, progress }: { modules: Modules; progress?: Map<string,
               href={`/modulos/${m.slug}`}
               aria-current={step === "current" ? "step" : undefined}
               className={cn(
-                "group flex h-80 flex-col rounded-3xl p-5 transition-transform duration-300 hover:-translate-y-1 active:translate-y-0",
+                "group flex h-64 flex-col rounded-3xl p-4 transition-transform duration-300 hover:-translate-y-1 active:translate-y-0",
                 STEP_STYLE[step],
               )}
             >
               <span className="flex items-center justify-between">
                 <span
                   className={cn(
-                    "grid size-11 place-items-center rounded-full text-xl font-bold tabular-nums",
+                    "grid size-9 place-items-center rounded-full text-lg font-bold tabular-nums",
                     step === "next" ? "bg-surface" : "bg-owl text-on-owl",
                   )}
                 >
-                  {step === "done" ? <Check className="size-6" strokeWidth={4} aria-label={`${i + 1}, concluído`} /> : i + 1}
+                  {step === "done" ? <Check className="size-5" strokeWidth={4} aria-label={`${i + 1}, concluído`} /> : i + 1}
                 </span>
-                <span className={cn("text-2xl font-bold tabular-nums", !progress && "invisible")}>{pct}%</span>
+                <span className={cn("text-xl font-bold tabular-nums", !progress && "invisible")}>{pct}%</span>
               </span>
-              <ModuleArt code={m.code} className="my-3 min-h-0 w-full flex-1" />
-              <h2 className="text-xl font-bold leading-tight">{MODULE_SHORT_NAMES[m.code] ?? m.name}</h2>
+              <ModuleArt code={m.code} className="my-2 min-h-0 w-full flex-1" />
+              <h2 className="text-lg font-bold leading-tight">{MODULE_SHORT_NAMES[m.code] ?? m.name}</h2>
               <span aria-hidden className="mt-3 block h-2.5 shrink-0 overflow-hidden rounded-full bg-current/15">
                 <span className="block h-full rounded-full bg-owl" style={{ width: `${value * 100}%` }} />
               </span>

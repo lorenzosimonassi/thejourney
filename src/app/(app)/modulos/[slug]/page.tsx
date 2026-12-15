@@ -61,7 +61,7 @@ async function ModuleView({ params }: { params: PageProps<"/modulos/[slug]">["pa
             <span>{m.block === "ESPECIFICOS" ? "Conhecimentos Específicos, peso 2" : "Conhecimentos Gerais, peso 1"}</span>
             {m.examQuestions && <span>({m.examQuestions} questões na prova)</span>}
           </div>
-          <h1 className="text-4xl font-bold leading-[1.1] tracking-tight [overflow-wrap:anywhere] md:text-5xl">{m.name}</h1>
+          <h1 className="text-3xl font-bold leading-[1.15] tracking-tight [overflow-wrap:anywhere] md:text-4xl">{m.name}</h1>
           <p className="text-sm text-muted-foreground">Prioridade: {m.priority}</p>
         </div>
         <LogQuestionsDialog
@@ -87,13 +87,13 @@ async function ModuleView({ params }: { params: PageProps<"/modulos/[slug]">["pa
       {nextLesson && (
         <Link
           href={`/modulos/${slug}/${nextLesson.slug}`}
-          className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-panel p-5 text-white hover:bg-panel/90 md:p-8"
+          className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-panel p-5 text-white hover:bg-panel/90 md:p-6"
         >
           <span>
             <span className="block text-sm text-white/80">
               {lessons.every((l) => l.done) ? "Você entendeu todos os conteúdos. Revise desde o começo" : lessons.some((l) => l.done) ? "Continue de onde parou" : "Comece por aqui"}
             </span>
-            <span className="block text-3xl font-bold leading-tight">{nextLesson.menuLabel}</span>
+            <span className="block text-2xl font-bold leading-tight">{nextLesson.menuLabel}</span>
           </span>
           <span className="inline-flex h-12 items-center gap-2 rounded-xl bg-owl px-5 font-bold text-on-owl">
             Abrir aula <ArrowRight className="size-5" aria-hidden />
