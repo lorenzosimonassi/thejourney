@@ -1,4 +1,5 @@
 import { betterAuth } from "better-auth";
+import { APIError } from "better-auth/api";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
 import { db } from "@/lib/db";
@@ -28,7 +29,9 @@ export const auth = betterAuth({
   },
   user: {
     additionalFields: {
-      githubLogin: { type: "string", required: false, input: false },
+      // Precisa aceitar entrada: com input: false o Better Auth descarta o valor vindo do GitHub.
+      // A alteração pelo próprio usuário é barrada no hook user.update abaixo.
+      githubLogin: { type: "string", required: false },
     },
   },
   databaseHooks: {
@@ -38,6 +41,12 @@ export const auth = betterAuth({
         before: async (user) => {
           if (DEV_LOGIN_ENABLED && user.email === DEV_EMAIL) return;
           if (!isAllowedLogin(user.githubLogin as string | undefined)) return false;
+        },
+      },
+      update: {
+        // Ninguém troca o próprio login para se passar por alguém da lista.
+        before: async (user) => {
+          if ("githubLogin" in user) throw new APIError("FORBIDDEN", { message: "githubLogin não pode ser alterado" });
         },
       },
     },
