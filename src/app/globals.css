@@ -153,6 +153,13 @@
   --tj-owl-ink: #93e84f;
 }
 
+/* Troca de tema: o tema novo se abre em círculo por cima do antigo (theme-toggle.tsx). */
+[data-theme-vt]::view-transition-old(root),
+[data-theme-vt]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+[data-theme-vt]::view-transition-new(root) { clip-path: var(--theme-vt-from); }
+/* As cores mudam de uma vez dentro do círculo; sem isto, cada botão e card ainda esmaeceria por conta própria. */
+[data-theme-vt] *, [data-theme-vt] *::before, [data-theme-vt] *::after { transition: none !important; }
+
 /* Trilha dos módulos: um traço liga cada card ao seguinte. */
 .trail > li { position: relative; }
 .trail > li + li::before {
