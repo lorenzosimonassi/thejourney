@@ -2,6 +2,7 @@
  * Importa o conteúdo do repositório de estudos (submódulo em ./content) para o banco.
  * Uso: npm run import            (usa DATABASE_URL do .env)
  *      npm run import -- ../outro (caminho alternativo do repositório)
+ *      npm run import -- --so-aulas (só ./resumos e ./aulas, sem o submódulo; roda no deploy da Vercel)
  * Os resumos vêm de ./resumos/<código>.md (ex.: E01.md); sem esse arquivo, usa o do repositório de estudos.
  * As aulas vêm de ./aulas/<código>/NN-slug.md, ligadas ao tópico pela chave do cabeçalho.
  * Faz upsert por chave estável; tópicos que sumiram são arquivados, nunca apagados.
@@ -14,7 +15,8 @@ import { PrismaClient } from "../src/generated/prisma/client";
 import { parseLesson } from "../src/lib/content/lesson";
 import { parseModule, type BlockKind, type ParsedModule } from "../src/lib/content/parse";
 
-const root = path.resolve(process.argv[2] ?? "content");
+const onlyLessons = process.argv.includes("--so-aulas");
+const root = path.resolve(process.argv.slice(2).find((a) => !a.startsWith("--")) ?? "content");
 const BLOCKS: { dir: string; block: BlockKind }[] = [
   { dir: "01_Conhecimentos_Especificos_Peso2", block: "ESPECIFICOS" },
   { dir: "02_Conhecimentos_Gerais_Peso1", block: "GERAIS" },
@@ -39,8 +41,49 @@ function readModules(): ParsedModule[] {
   return out;
 }
 
+/** Grava as aulas de ./aulas/<código> e remove as que saíram da pasta. Devolve quantas são. */
+async function importLessons(db: PrismaClient, mod: { id: string; code: string }, idByKey: Map<string, string>) {
+  const lessonDir = path.resolve("aulas", mod.code);
+  const lessons = existsSync(lessonDir)
+    ? readdirSync(lessonDir).filter((f) => f.endsWith(".md")).sort().map((f) => parseLesson(f, readFileSync(path.join(lessonDir, f), "utf8")))
+    : [];
+  const lessonTopicIds: string[] = [];
+  for (const { topicKey, ...lesson } of lessons) {
+    const topicId = idByKey.get(topicKey);
+    if (!topicId) throw new Error(`${mod.code}: a aula "${lesson.slug}" aponta para um tópico que não existe (${topicKey})`);
+    lessonTopicIds.push(topicId);
+    await db.lesson.upsert({ where: { topicId }, create: { topicId, ...lesson }, update: lesson });
+  }
+  await db.lesson.deleteMany({ where: { topic: { moduleId: mod.id }, topicId: { notIn: lessonTopicIds } } });
+  return lessons.length;
+}
+
+/** Atualiza só resumos e aulas, usando os módulos e tópicos que já estão no banco. */
+async function syncLessons(db: PrismaClient) {
+  const modules = await db.module.findMany({
+    orderBy: { order: "asc" },
+    select: { id: true, code: true, topics: { where: { archived: false }, select: { id: true, key: true } } },
+  });
+  if (!modules.length) throw new Error("Banco sem módulos. Rode o import completo (npm run import) uma vez antes.");
+  let total = 0;
+  for (const mod of modules) {
+    const summary = path.resolve("resumos", `${mod.code}.md`);
+    if (existsSync(summary)) {
+      const summaryMd = readFileSync(summary, "utf8").replace(/\r\n/g, "\n");
+      await db.module.update({ where: { id: mod.id }, data: { summaryMd } });
+    }
+    total += await importLessons(db, mod, new Map(mod.topics.map((t) => [t.key, t.id])));
+  }
+  console.log(`Resumo: ${modules.length} módulos · ${total} aulas (só resumos e aulas)`);
+}
+
 async function main() {
   const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
+  if (onlyLessons) {
+    await syncLessons(db);
+    await db.$disconnect();
+    return;
+  }
   const modules = readModules();
   const report = { created: 0, updated: 0, archived: 0, restored: 0, lessons: 0, archivedList: [] as string[] };
 
@@ -103,19 +146,7 @@ async function main() {
         report.archivedList.push(`${m.code}: ${t.text}`);
       }
     }
-    const lessonDir = path.resolve("aulas", m.code);
-    const lessons = existsSync(lessonDir)
-      ? readdirSync(lessonDir).filter((f) => f.endsWith(".md")).sort().map((f) => parseLesson(f, readFileSync(path.join(lessonDir, f), "utf8")))
-      : [];
-    const lessonTopicIds: string[] = [];
-    for (const { topicKey, ...lesson } of lessons) {
-      const topicId = idByKey.get(topicKey);
-      if (!topicId) throw new Error(`${m.code}: a aula "${lesson.slug}" aponta para um tópico que não existe (${topicKey})`);
-      lessonTopicIds.push(topicId);
-      await db.lesson.upsert({ where: { topicId }, create: { topicId, ...lesson }, update: lesson });
-    }
-    await db.lesson.deleteMany({ where: { topic: { moduleId: mod.id }, topicId: { notIn: lessonTopicIds } } });
-    report.lessons += lessons.length;
+    report.lessons += await importLessons(db, mod, idByKey);
 
     console.log(`✔ ${m.code} ${m.name} — ${m.topics.length} tópicos`);
   }
