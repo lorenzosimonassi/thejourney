@@ -3,17 +3,59 @@ import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/lib/db";
 import { quizSchema } from "@/lib/content/lesson";
 
-/** Parte dos tópicos que a pessoa já marcou em cada módulo (0 a 1), por slug. */
-export async function getModuleProgress(userId: string) {
-  const modules = await db.module.findMany({
-    select: {
-      slug: true,
-      _count: { select: { topics: { where: { archived: false } } } },
-      topics: { where: { archived: false, progress: { some: { userId } } }, select: { id: true } },
-    },
-  });
-  return new Map(modules.map((m) => [m.slug, m._count.topics ? m.topics.length / m._count.topics : 0]));
+/** Entendido, só aberto ou ainda não visto. */
+export type LessonStatus = "done" | "seen" | "new";
+
+/** O que as listas de aulas mostram de cada tópico, com a marca da pessoa. */
+function lessonTopicSelect(userId: string) {
+  return {
+    id: true,
+    section: { select: { title: true } },
+    lesson: { select: { slug: true, menuLabel: true } },
+    progress: { where: { userId }, select: { checkedAt: true } },
+    views: { where: { userId }, select: { viewedAt: true } },
+  } as const;
 }
+
+type LessonTopic = {
+  id: string;
+  section: { title: string } | null;
+  lesson: { slug: string; menuLabel: string } | null;
+  progress: { checkedAt: Date }[];
+  views: { viewedAt: Date }[];
+};
+
+function toLessons(topics: LessonTopic[]) {
+  return topics.flatMap((t) => {
+    if (!t.lesson) return [];
+    const status: LessonStatus = t.progress.length ? "done" : t.views.length ? "seen" : "new";
+    return [{ topicId: t.id, section: t.section?.title ?? "Conteúdos", ...t.lesson, status, done: status === "done" }];
+  });
+}
+
+/** Andamento da pessoa na trilha: por módulo (slug), a parte concluída (0 a 1) e as aulas; e a última aula aberta. */
+export async function getTrailProgress(userId: string) {
+  const modules = await db.module.findMany({
+    select: { slug: true, topics: { where: { archived: false }, orderBy: { order: "asc" }, select: lessonTopicSelect(userId) } },
+  });
+  const opened = modules
+    .flatMap((m) => m.topics.flatMap((t) => t.views.map((v) => ({ topicId: t.id, module: m.slug, at: v.viewedAt.getTime() }))))
+    .sort((a, b) => b.at - a.at);
+  return {
+    last: opened[0] ?? null,
+    modules: new Map(
+      modules.map(({ slug, topics }) => [
+        slug,
+        {
+          value: topics.length ? topics.filter((t) => t.progress.length > 0).length / topics.length : 0,
+          lessons: toLessons(topics),
+        },
+      ]),
+    ),
+  };
+}
+
+export type TrailProgress = Awaited<ReturnType<typeof getTrailProgress>>;
 
 export async function getModuleOptions() {
   return db.module.findMany({
@@ -67,20 +109,12 @@ export async function getLessonNav(slug: string, userId: string) {
       topics: {
         where: { archived: false, lesson: { isNot: null } },
         orderBy: { order: "asc" },
-        select: {
-          id: true,
-          section: { select: { title: true } },
-          lesson: { select: { slug: true, menuLabel: true } },
-          progress: { where: { userId }, select: { checkedAt: true } },
-        },
+        select: lessonTopicSelect(userId),
       },
     },
   });
   if (!mod) return null;
-  const lessons = mod.topics.flatMap((t) =>
-    t.lesson ? [{ topicId: t.id, section: t.section?.title ?? "Conteúdos", ...t.lesson, done: t.progress.length > 0 }] : [],
-  );
-  return { code: mod.code, name: mod.name, lessons };
+  return { code: mod.code, name: mod.name, lessons: toLessons(mod.topics) };
 }
 
 export type LessonNavItem = NonNullable<Awaited<ReturnType<typeof getLessonNav>>>["lessons"][number];

@@ -3,9 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Check, ListTree } from "lucide-react";
+import { ListTree } from "lucide-react";
 import type { LessonNavItem } from "@/lib/data";
 import BranchedMenu from "@/components/BranchedMenu";
+import { StatusDot } from "@/components/status-dot";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
@@ -16,14 +17,6 @@ interface Props {
   lessons: LessonNavItem[];
 }
 
-function DoneMark({ done }: { done: boolean }) {
-  return (
-    <span className={cn("grid size-5 place-items-center rounded-full border-2", done ? "border-owl bg-owl text-on-owl" : "border-mid")}>
-      {done && <Check className="size-3.5 stroke-[4]" />}
-    </span>
-  );
-}
-
 function Menu({ moduleSlug, code, lessons, onPicked }: Props & { onPicked?: () => void }) {
   const router = useRouter();
   const current = usePathname().split("/")[3] ?? "";
@@ -32,7 +25,7 @@ function Menu({ moduleSlug, code, lessons, onPicked }: Props & { onPicked?: () =
     label,
     children: lessons
       .filter((l) => l.section === label)
-      .map((l) => ({ value: l.slug, label: l.menuLabel, icon: <DoneMark done={l.done} /> })),
+      .map((l) => ({ value: l.slug, label: l.menuLabel, icon: <StatusDot status={l.status} /> })),
   }));
   const currentSection = sections.indexOf(lessons.find((l) => l.slug === current)?.section ?? "");
   const done = lessons.filter((l) => l.done).length;

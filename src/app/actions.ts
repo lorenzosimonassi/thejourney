@@ -46,6 +46,23 @@ export async function toggleTopic(topicId: string, checked: boolean): Promise<Ac
   }
 }
 
+/** Registra que a pessoa abriu a aula: marca como vista e guarda onde ela parou. */
+export async function markViewed(topicId: string): Promise<ActionResult> {
+  try {
+    const user = await requireUser();
+    z.string().min(1).parse(topicId);
+    await db.topicView.upsert({
+      where: { userId_topicId: { userId: user.id, topicId } },
+      create: { userId: user.id, topicId },
+      update: { viewedAt: new Date() },
+    });
+    refresh();
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
 /**
  * Corrige as questões do fim da aula. Só a primeira vez entra nas estatísticas:
  * refazer é treino e não infla o acerto.

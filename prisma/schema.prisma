@@ -22,6 +22,7 @@ model User {
   accounts      Account[]
 
   topicProgress  TopicProgress[]
+  topicViews     TopicView[]
   questionLogs   QuestionLog[]
   errorEntries   ErrorEntry[]
   mockExams      MockExam[]
@@ -136,6 +137,7 @@ model Topic {
   archived  Boolean       @default(false)
 
   progress     TopicProgress[]
+  views        TopicView[]
   questionLogs QuestionLog[]
   notes        Note[]
   lesson       Lesson?
@@ -162,6 +164,17 @@ model TopicProgress {
   topicId   String
   topic     Topic    @relation(fields: [topicId], references: [id], onDelete: Cascade)
   checkedAt DateTime @default(now())
+
+  @@id([userId, topicId])
+}
+
+/// Aula aberta pela pessoa, mesmo sem marcar que entendeu. Guarda a última vez.
+model TopicView {
+  userId   String
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topicId  String
+  topic    Topic    @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  viewedAt DateTime @default(now())
 
   @@id([userId, topicId])
 }

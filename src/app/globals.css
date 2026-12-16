@@ -3,6 +3,8 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+/* página inicial em lista (escolha salva no botão), em vez dos cards */
+@custom-variant as-list (&:is([data-view="list"] *));
 /* ilustração do card enquanto ele está com o mouse ou com o foco do teclado */
 @custom-variant lift (&:is(:where(.group):is(:hover, :focus-visible) *));
 
@@ -15,6 +17,7 @@
   --color-owl-pressed: var(--tj-owl-pressed);
   --color-owl-soft: var(--tj-owl-soft);
   --color-owl-ink: var(--tj-owl-ink);
+  --color-seen: var(--tj-seen);
   --color-ink: var(--tj-ink);
   --color-paper: var(--background);
   --color-panel: var(--tj-panel);
@@ -92,6 +95,7 @@
   --tj-owl-pressed: #58a700;
   --tj-owl-soft: #d7ffb8;
   --tj-owl-ink: #3b7300;
+  --tj-seen: #ffc800; /* só na bolinha de aula vista e ainda não concluída */
   --tj-ink: #111111;
   --tj-panel: #111111; /* bloco de destaque: escuro nos dois modos, sempre com texto branco */
   --tj-on-owl: #111111; /* texto sobre o verde: escuro nos dois modos */

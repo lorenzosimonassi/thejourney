@@ -15,8 +15,8 @@ export const metadata: Metadata = {
   description: "Plataforma de estudos do grupo para o concurso Banestes 2027 — TI Desenvolvimento.",
 };
 
-// Escolha salva no botão; sem escolha, segue o sistema da pessoa.
-const THEME_SCRIPT = `(function(){var t;try{t=localStorage.getItem("theme")}catch(e){}document.documentElement.classList.toggle("dark",t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches)})()`;
+// Escolhas salvas nos botões, aplicadas antes da primeira pintura. Sem escolha: tema do sistema e módulos em cards.
+const PREFS_SCRIPT = `(function(){var t,v;try{t=localStorage.getItem("theme");v=localStorage.getItem("view")}catch(e){}if(v==="list")document.documentElement.dataset.view=v;document.documentElement.classList.toggle("dark",t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches)})()`;
 
 export const viewport: Viewport = {
   themeColor: [
@@ -29,7 +29,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="pt-BR" className={`${nunito.variable} h-full antialiased`} suppressHydrationWarning>
       <body className="min-h-full flex flex-col">
-        <InlineScript html={THEME_SCRIPT} />
+        <InlineScript html={PREFS_SCRIPT} />
         {children}
         <Toaster position="top-center" />
       </body>

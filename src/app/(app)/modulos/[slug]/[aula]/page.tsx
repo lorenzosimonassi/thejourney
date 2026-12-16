@@ -9,6 +9,7 @@ import { getLesson, getLessonNav } from "@/lib/data";
 import { InlineMarkdown, Markdown } from "@/components/markdown";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SummaryView } from "../../_components/summary-view";
+import { MarkViewed } from "./_components/mark-viewed";
 import { Quiz } from "./_components/quiz";
 import { Understood } from "./_components/understood";
 
@@ -40,6 +41,7 @@ async function LessonView({ params }: { params: Params }) {
 
   return (
     <article className="grid grid-cols-1 gap-6">
+      <MarkViewed topicId={lesson.topicId} />
       <header className="grid gap-3">
         <p className="text-sm text-muted-foreground">
           {nav.lessons[index].section} · Aula {index + 1} de {nav.lessons.length}
